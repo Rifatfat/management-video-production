@@ -1,0 +1,122 @@
+.project-list-tools, .project-results-heading, .project-payment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.project-list-tools, .project-results-heading { justify-content: space-between; }
+.project-list-tools { margin-bottom: 16px; }
+.project-list-tools .button { font-size: .875rem; }
+.project-results { margin-top: 24px; }
+.project-results-heading { margin-bottom: 12px; }
+.project-results-heading > *, .project-card h3, .project-card p { margin: 0; }
+.project-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-inset);
+}
+.project-switch a {
+  justify-content: center;
+  border-radius: 12px;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.project-switch a:not([aria-current]):hover { background: var(--surface); }
+.project-fees { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.project-fees .panel {
+  margin: 0;
+  padding: 12px;
+}
+.project-fees dt { font-size: .875rem; }
+.project-fees dd, .project-money {
+  margin: 4px 0 0;
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.project-cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-cards .panel { margin: 0; }
+.project-card h3 { font-size: 1.125rem; }
+.project-card h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.project-card .row { gap: 4px 12px; }
+.project-error { margin-top: 16px; border-inline-start: 3px solid var(--danger); }
+.project-create-layout { display: grid; gap: 16px; align-items: start; }
+.project-create-layout > .panel { min-width: 0; margin-top: 0; }
+.project-create-summary h2 { margin-bottom: 16px; }
+.project-summary-identity {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-inset);
+}
+.project-summary-identity h3 { margin: 0 0 4px; font-size: 1.125rem; }
+.project-summary-identity p, .project-summary-dates dd, .project-summary-next { margin: 0; }
+.project-summary-identity p { font-size: .875rem; }
+.project-summary-dates > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.project-summary-dates dd { font-weight: 600; font-size: .875rem; }
+.project-summary-next { line-height: 1.55; }
+@media (min-width: 1120px) {
+  .studio-main.studio-project-create { max-width: 1320px; }
+  .project-create-layout { grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr); gap: 20px; }
+  .project-create-summary { position: sticky; top: 32px; }
+}
+.project-back { margin-bottom: 8px; }
+.project-detail-grid, .project-column { display: grid; gap: 16px; align-content: start; }
+.project-detail-grid > *, .project-column > * { min-width: 0; }
+.project-detail-grid .panel { margin-top: 0; }
+.project-detail-grid h3 { margin: 12px 0 4px; font-size: 1rem; }
+.project-detail-grid .project-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 8px 16px;
+}
+.project-fields div, .project-assignment {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-inset);
+}
+.project-fields dt { font-size: .875rem; }
+.project-fields dd { margin: 2px 0 0; }
+.project-assignment { scroll-margin-top: 16px; }
+.project-assignment:target { border-color: var(--accent); }
+.project-assignment .row a { display: inline-flex; align-items: center; min-height: 44px; }
+.project-assignment .actions { margin-top: 12px; }
+.project-assignment .project-money { font-size: 1.125rem; }
+.project-payment .project-money { margin: 0; }
+.project-own-fee p { margin: 8px 0 0; }
+.project-deadline { margin: 12px 0 0; color: #f3ca84; }
+.studio-main .status { display: inline-block; max-width: 100%; }
+.studio-main input[type="checkbox"] { width: 20px; height: 20px; vertical-align: middle; margin-inline-end: 8px; }
+.studio-main input[type="checkbox"] + label { display: inline-flex; align-items: center; min-height: 44px; }
+.studio-main form [role="alert"] a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 480px) {
+  .project-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .project-filter > :first-child { grid-column: 1 / -1; }
+  .project-filter :is(input, select) { min-width: 0; }
+  .project-filter select { padding-inline: 8px; font-size: .875rem; }
+  .project-fees { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-fees > :last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 1060px) {
+  .project-detail-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .project-worker-data { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+  .project-worker-grid > :last-child { grid-column: 2; }
+}
