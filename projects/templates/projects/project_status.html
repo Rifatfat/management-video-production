@@ -1,0 +1,1 @@
+<span class="status status-{{ project.status }}">{% if project.status_label %}{{ project.status_label }}{% else %}{{ project.get_status_display }}{% endif %}{% if project.archived_at %} · Arsip{% endif %}</span>

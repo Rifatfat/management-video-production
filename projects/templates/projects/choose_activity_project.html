@@ -1,0 +1,14 @@
+{% extends "accounts/studio.html" %}
+{% block title %}Jadwalkan kegiatan{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'production_calendar' %}">← Kalender</a>
+<section class="panel">
+  <h1>Jadwalkan kegiatan</h1>
+  <form method="get">
+    {{ form.as_div }}
+    <button type="submit" class="primary">Lanjutkan</button>
+  </form>
+</section>
+{% endblock %}
+

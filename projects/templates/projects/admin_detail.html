@@ -1,0 +1,110 @@
+{% extends "projects/studio_project.html" %}
+{% load humanize l10n %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+{% if project.archived_at %}
+  <a class="back" href="{% url 'project_archive' %}">← Arsip</a>
+{% else %}
+  <a class="back" href="{% url 'project_list' %}">← Project</a>
+{% endif %}
+<div class="studio-heading">
+  <h1>{{ project.name }}</h1>
+  {% include "projects/project_status.html" %}
+</div>
+<div class="project-detail-grid">
+<div class="project-column">
+<section class="panel">
+  <h2>Data project</h2>
+  {% include "projects/project_fields.html" %}
+  <h3>Catatan internal</h3>
+  <p class="project-text">{{ project.internal_notes|default:"Belum ada catatan." }}</p>
+  <div class="actions">
+    {% if project.archived_at %}
+      <a class="button" href="{% url 'project_action' project.pk 'pulihkan' %}">Pulihkan project</a>
+    {% else %}
+      <a class="button" href="{% url 'project_action' project.pk 'ubah' %}">Ubah data project</a>
+      <a class="button" href="{% url 'project_action' project.pk 'status' %}">{% if project.status == 'selesai' %}Buka kembali{% else %}Ubah status{% endif %}</a>
+      <a class="button" href="{% url 'project_action' project.pk 'arsipkan' %}">Arsipkan</a>
+    {% endif %}
+  </div>
+</section>
+<section class="panel">
+  <div class="row">
+    <h2>Tim dan fee</h2>
+    {% if not project.archived_at and project.status != 'selesai' %}
+      <a class="button primary" href="{% url 'project_action' project.pk 'tambah-pekerja' %}">Tambah pekerja</a>
+    {% endif %}
+  </div>
+  {% if project.has_started %}<p>Penugasan lama tetap tercatat karena project pernah berjalan atau ditandai selesai.</p>{% endif %}
+  <ul class="project-cards">
+    {% for member in team %}
+      <li class="project-assignment" id="penugasan-{{ member.pk|unlocalize }}">
+        <div class="row">
+          <div>
+            <a href="{% url 'worker_profile' member.worker_id %}"><strong>{{ member.worker.first_name }}</strong></a>
+            {% if not member.worker.is_active %}<span class="status">Akun nonaktif</span>{% endif %}
+            <div class="muted">{% for role in member.roles.all %}{{ role.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+          </div>
+          <div class="project-payment">
+            <strong class="project-money">Rp{{ member.fee|intcomma }}</strong>
+            {% include "projects/payment_status.html" with fee=member.fee paid_on=member.paid_on payment_status=member.payment_status %}
+          </div>
+        </div>
+        {% if member.paid_on %}
+          <p class="muted">Dibayar {{ member.paid_on|date:"j M Y" }}{% if member.payment_method %} · {{ member.get_payment_method_display }}{% endif %}</p>
+          {% if member.payment_recorded_by %}<p class="muted">Dicatat oleh {{ member.payment_recorded_by.first_name }} · {{ member.payment_recorded_at|date:"j M Y, H.i" }} WIB</p>{% endif %}
+          {% if member.payment_note %}<p>{{ member.payment_note }}</p>{% endif %}
+        {% endif %}
+        <div class="actions">
+          {% if member.fee and not member.paid_on %}
+            <a class="button primary" href="{% url 'assignment_action' project.pk member.pk 'catat-bayar' %}">Catat bayar</a>
+          {% endif %}
+          <a class="button" href="{% url 'assignment_action' project.pk member.pk 'koreksi-fee' %}">Koreksi fee{% if member.paid_on %} atau status bayar{% endif %}</a>
+          {% if not project.archived_at %}
+            <a class="button" href="{% url 'assignment_action' project.pk member.pk 'tambah-peran' %}">Tambah peran</a>
+            {% if project.can_correct_worker and not member.paid_on %}
+              <a class="button" href="{% url 'assignment_action' project.pk member.pk 'koreksi-pekerja' %}">Koreksi pekerja</a>
+              <a class="button danger" href="{% url 'assignment_action' project.pk member.pk 'hapus-pekerja' %}">Hapus penugasan</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </li>
+    {% empty %}
+      <li>Belum ditugaskan.</li>
+    {% endfor %}
+  </ul>
+</section>
+</div>
+<div class="project-column">
+{% include "projects/activity_links.html" %}
+<section class="panel">
+  <h2>Riwayat perubahan</h2>
+  <ul class="entries">
+    {% for entry in history %}
+      <li>
+        <strong>{{ entry.get_action_display }}</strong>
+        {% if entry.activity_id %}
+          <div><a href="{% url 'activity_detail' entry.activity_id %}">{{ entry.changes.after.name }}</a></div>
+          {% if entry.changes.before %}<div>Sebelumnya {{ entry.changes.before.starts_on }}{% if entry.changes.before.starts_at %} · {{ entry.changes.before.starts_at }}{% endif %} · {{ entry.changes.before.zone }}</div>{% endif %}
+          <div>Jadwal {{ entry.changes.after.starts_on }}{% if entry.changes.after.starts_at %} · {{ entry.changes.after.starts_at }}{% endif %} · {{ entry.changes.after.zone }}</div>
+        {% endif %}
+        <div class="muted">{{ entry.actor.first_name }} · {{ entry.created_at|date:"j M Y, H.i" }} WIB</div>
+        {% if entry.action == 'catat-bayar' or entry.action == 'koreksi-fee' %}
+          {% with before=entry.changes.before after=entry.changes.after %}
+            <div>{{ after.worker_name }} · Rp{{ before.fee|intcomma }} ({{ before.status }}) → Rp{{ after.fee|intcomma }} ({{ after.status }})</div>
+            {% if before.paid_on or after.paid_on %}<div>Tanggal bayar {{ before.paid_on|default:"—" }} → {{ after.paid_on|default:"—" }}</div>{% endif %}
+            {% if before.method_label or after.method_label %}<div>Metode {{ before.method_label|default:"—" }} → {{ after.method_label|default:"—" }}</div>{% endif %}
+            {% if before.note or after.note %}<div>Keterangan {{ before.note|default:"—" }} → {{ after.note|default:"—" }}</div>{% endif %}
+            {% if entry.changes.reason %}<div>Alasan {{ entry.changes.reason }}</div>{% endif %}
+          {% endwith %}
+        {% endif %}
+      </li>
+    {% empty %}
+      <li>Belum ada perubahan tercatat.</li>
+    {% endfor %}
+  </ul>
+</section>
+</div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,106 @@
+{% extends "accounts/studio.html" %}
+{% load static %}
+{% block title %}Kalender produksi{% endblock %}
+{% block studio_assets %}
+  <link rel="stylesheet" href="{% static 'projects/calendar.css' %}?v=cell-hover">
+  <link rel="stylesheet" href="{% static 'date-preview.css' %}?v=4">
+  <script src="{% static 'date-preview.js' %}?v=3" defer></script>
+  <script src="{% static 'projects/calendar.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="studio-heading">
+  <div>
+    <p class="muted">{% if user.role == 'admin' %}Semua project{% else %}Project saya{% endif %}</p>
+    <h1>Kalender</h1>
+  </div>
+  {% if user.role == 'admin' %}
+    <a class="button primary calendar-create" href="{% url 'choose_activity_project' %}" aria-label="Jadwalkan kegiatan"><span aria-hidden="true">+</span> Kegiatan</a>
+  {% else %}
+    {% include "accounts/studio_account_link.html" %}
+  {% endif %}
+</div>
+{% if invalid %}
+  <p class="notice" role="alert">Periode atau tampilan kalender tidak valid.</p>
+  <a class="button" href="{% url 'production_calendar' %}">Kembali ke bulan ini</a>
+{% else %}
+  <div class="calendar-tools">
+    <div class="calendar-period" role="group" aria-label="Periode kalender">
+      {% if previous %}<a class="button calendar-arrow" aria-label="Bulan sebelumnya" href="?month={{ previous }}{% if mode %}&amp;mode={{ mode }}{% endif %}"><span aria-hidden="true">‹</span></a>{% endif %}
+      <h2>{{ first|date:"F Y" }}</h2>
+      {% if following %}<a class="button calendar-arrow" aria-label="Bulan berikutnya" href="?month={{ following }}{% if mode %}&amp;mode={{ mode }}{% endif %}"><span aria-hidden="true">›</span></a>{% endif %}
+    </div>
+    <div class="calendar-actions">
+      {% if first.month != today.month or first.year != today.year %}<a class="button" href="?{% if mode %}mode={{ mode }}{% endif %}">Bulan ini</a>{% endif %}
+      <nav class="calendar-switch" aria-label="Tampilan kalender" data-mode="{{ mode }}">
+        <a href="?month={{ month }}&amp;mode=bulan" data-view="bulan"{% if mode == 'bulan' %} aria-current="page"{% endif %}>Bulan</a>
+        <a href="?month={{ month }}&amp;mode=agenda" data-view="agenda"{% if mode == 'agenda' %} aria-current="page"{% endif %}>Agenda</a>
+      </nav>
+    </div>
+  </div>
+  {% if load_failed %}
+    <section class="panel calendar-state">
+      <p role="alert">Data Kalender belum bisa dimuat.</p>
+      <a class="button" href="{{ request.get_full_path }}">Coba lagi</a>
+    </section>
+  {% else %}
+    <p class="muted calendar-zone">Jam mengikuti zona kegiatan. Deadline memakai WIB.</p>
+    {% if mode != 'bulan' %}
+      <section class="{% if not mode %}calendar-default-agenda{% endif %}">
+        <h2>Jadwal &amp; deadline</h2>
+        {% include "projects/agenda_rows.html" with empty_message="Belum ada kegiatan atau deadline pada bulan ini." %}
+      </section>
+    {% endif %}
+    {% if mode != 'agenda' %}
+      <section class="calendar-month {% if not mode %}calendar-default-month{% endif %}" aria-label="Kalender bulanan">
+        {% if not agenda %}<p>Belum ada kegiatan atau deadline pada bulan ini.</p>{% endif %}
+        <div class="calendar-grid">
+          <div class="calendar-weekday">Sen</div><div class="calendar-weekday">Sel</div>
+          <div class="calendar-weekday">Rab</div><div class="calendar-weekday">Kam</div>
+          <div class="calendar-weekday">Jum</div><div class="calendar-weekday">Sab</div>
+          <div class="calendar-weekday">Min</div>
+          {% for day, items in days %}
+            <div class="calendar-cell{% if day.month != first.month %} calendar-other{% endif %}" data-preview-cell data-date="{{ day|date:'Y-m-d' }}">
+              {% if day.month == first.month %}
+                <a class="calendar-day" href="?month={{ month }}&amp;mode=bulan&amp;hari={{ day|date:'Y-m-d' }}#jadwal-tanggal"
+                   data-preview-date="{{ day|date:'l, j F Y' }}"
+                   aria-label="{{ day|date:'j F Y' }}, {{ items|length }} jadwal{% if day == today %}, hari ini{% endif %}"{% if day == today %} aria-current="date"{% endif %}{% if day == selected %} data-selected{% endif %}>
+                  {{ day|date:"j" }}
+                  <span class="calendar-dots" aria-hidden="true">
+                    {% for item in items|slice:":3" %}<span class="calendar-dot color-{{ item.project.calendar_color }}{% if item.deadline %} calendar-dot-deadline{% endif %}"></span>{% endfor %}
+                  </span>
+                </a>
+              {% else %}
+                <time class="calendar-desktop-day" datetime="{{ day|date:'Y-m-d' }}">{{ day|date:"j" }}</time>
+              {% endif %}
+              {% for item in items %}
+                <a class="calendar-marker color-{{ item.project.calendar_color }}{% if item.deadline %} deadline-marker{% endif %}" href="{{ item.url }}">
+                  {% if item.deadline %}<span>Deadline</span>{% endif %}
+                  <strong>{{ item.title }}</strong>
+                  {% if not item.deadline %}
+                    <span>{{ item.project.name }}</span>
+                    <span>{% if item.event.starts_at %}{{ item.event.starts_at|time:"H.i" }}{% else %}Sepanjang hari{% endif %} · {{ item.event.get_zone_display }}</span>
+                  {% endif %}
+                  {% if item.project.status == 'ditunda' %}<span class="status-ditunda">Ditunda</span>{% endif %}
+                </a>
+              {% endfor %}
+              {% if items and day.month == first.month %}
+                <template class="date-preview-content">
+                  {% include "projects/agenda_rows.html" with agenda=items show_notes=True %}
+                </template>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <div id="date-preview" class="date-preview" popover="manual" aria-labelledby="date-preview-title">
+          <h2 id="date-preview-title"></h2>
+          <div class="date-preview-body"></div>
+        </div>
+        <section id="jadwal-tanggal" class="calendar-day-agenda" tabindex="-1">
+          <h2>{{ selected|date:"j F Y" }}</h2>
+          {% include "projects/agenda_rows.html" with agenda=selected_agenda empty_message="Belum ada kegiatan atau deadline pada tanggal ini." %}
+        </section>
+      </section>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

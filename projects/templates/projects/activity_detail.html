@@ -1,0 +1,40 @@
+{% extends "accounts/studio.html" %}
+{% block title %}{{ activity.name }}{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block content %}
+<div class="studio-heading">
+  <a class="back" href="{% url 'production_calendar' %}?month={{ activity.starts_on|date:'Y-m' }}">← Kalender</a>
+  {% include "accounts/studio_account_link.html" %}
+</div>
+<section class="panel">
+  <div class="row">
+    <h1>{{ activity.name }}</h1>
+    <span class="status status-{{ activity.project.status }}">{{ activity.project.get_status_display }}{% if activity.project.archived_at %} · Arsip{% endif %}</span>
+  </div>
+  <p><a href="{% url 'project_detail' activity.project_id %}">{{ activity.project.name }}</a></p>
+  <dl>
+    <dt>Waktu</dt><dd>{{ when }} <span class="muted">({{ activity.zone }})</span></dd>
+    {% if activity.location %}<dt>Lokasi</dt><dd>{{ activity.location }}</dd>{% endif %}
+    {% if activity.notes %}<dt>Keterangan</dt><dd class="project-text">{{ activity.notes }}</dd>{% endif %}
+  </dl>
+  {% if user.role == 'admin' and not activity.project.archived_at %}
+    <a class="button" href="{% url 'activity_edit' activity.project_id activity.pk %}">Ubah jadwal</a>
+  {% endif %}
+</section>
+<section class="panel">
+  <h2>Kru project</h2>
+  <ul class="entries">
+    {% for member in team %}
+      <li class="row">
+        <strong>{{ member.worker__first_name }}</strong>
+        {% if user.role == 'admin' and member.worker__is_active %}
+          <a class="button" href="{% url 'activity_whatsapp' activity.pk member.id %}">Siapkan WhatsApp untuk {{ member.worker__first_name }}</a>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li>Belum ditugaskan.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+

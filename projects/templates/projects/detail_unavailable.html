@@ -1,0 +1,12 @@
+{% extends "projects/studio_project.html" %}
+{% block title %}Project belum bisa dimuat{% endblock %}
+{% block content %}
+<div class="studio-heading"><h1>Project</h1>{% include "accounts/studio_account_link.html" %}</div>
+<section class="panel project-error">
+  <p role="alert">Data project belum bisa dimuat.</p>
+  <div class="actions">
+    <a class="button" href="{{ request.path }}">Coba lagi</a>
+    <a class="button" href="{% url 'project_list' %}">Daftar project</a>
+  </div>
+</section>
+{% endblock %}

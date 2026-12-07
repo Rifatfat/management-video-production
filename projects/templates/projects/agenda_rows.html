@@ -1,0 +1,27 @@
+<ul class="entries agenda-list">
+  {% for item in agenda %}
+    <li class="color-{{ item.project.calendar_color }}">
+      <a class="agenda-row{% if item.deadline %} agenda-deadline{% endif %}" href="{{ item.url }}">
+        <time class="agenda-date" datetime="{{ item.date|date:'Y-m-d' }}"><strong>{{ item.date|date:"j" }}</strong><span>{{ item.date|date:"M" }}</span></time>
+        <div class="agenda-info">
+          <div class="agenda-title">
+            <strong>{{ item.title }}</strong>
+            {% if item.deadline %}<span class="status">Deadline</span>{% endif %}
+            {% if item.project.status == 'ditunda' %}<span class="status paused">Ditunda</span>{% endif %}
+          </div>
+          {% if not item.deadline %}<div class="muted">{{ item.project.name }}</div>{% endif %}
+          <div class="agenda-meta muted">
+            <span>{{ item.when }}</span>
+            {% if item.location %}<span>Lokasi {{ item.location }}</span>{% endif %}
+            {% if item.crew %}<span>Kru {{ item.crew|join:", " }}</span>{% endif %}
+          </div>
+          {% if show_notes and item.event.notes %}<div class="date-preview-note"><strong>Catatan</strong> {{ item.event.notes }}</div>{% endif %}
+        </div>
+        <span class="agenda-arrow" aria-hidden="true">›</span>
+      </a>
+    </li>
+  {% empty %}
+    <li>{{ empty_message|default:"Belum ada kegiatan atau deadline." }}</li>
+  {% endfor %}
+</ul>
+

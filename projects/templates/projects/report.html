@@ -1,0 +1,91 @@
+{% extends "accounts/studio.html" %}
+{% load static humanize %}
+{% block title %}Rekap project{% endblock %}
+{% block studio_assets %}
+  <link rel="stylesheet" href="{% static 'projects/report.css' %}">
+  <script src="{% static 'accounts/home.js' %}" defer></script>
+{% endblock %}
+{% block navigation %}{% include "accounts/studio_nav.html" with report_area=True %}{% endblock %}
+{% block content %}
+<div class="studio-heading">
+  <div><h1>Rekap project</h1><p class="muted">Berdasarkan tanggal project masuk</p></div>
+</div>
+{% if form %}
+  <section class="panel" aria-label="Filter rekap">
+    <form method="get" class="project-filter report-filter" action="{% url 'report' %}">
+      {{ form.as_div }}
+      <div class="actions">
+        <button type="submit">Terapkan filter</button>
+        {% if query %}<a class="button" href="{% url 'report' %}">Reset filter</a>{% endif %}
+      </div>
+    </form>
+  </section>
+{% endif %}
+{% if error %}
+  <section class="panel report-error">
+    <p role="alert">{{ error }}</p>
+    <div class="actions">
+      <a class="button" href="{{ request.get_full_path }}">Coba lagi</a>
+      {% if not form %}<a class="button" href="{% url 'report' %}">Reset filter</a>{% endif %}
+    </div>
+  </section>
+{% elif not form.errors %}
+  <section class="report-summary">
+    <div class="report-heading">
+      <h2>Ringkasan rekap</h2>
+      <div class="actions">
+        <a class="button" href="{% url 'report_preview' %}{% if query %}?{{ query }}{% endif %}">Pratinjau PDF</a>
+        <a class="button primary" href="{% url 'report_pdf' %}{% if query %}?{{ query }}{% endif %}">Unduh PDF</a>
+      </div>
+    </div>
+    {% include "projects/report_scope.html" %}
+    {% include "projects/report_totals.html" with animate_totals=True %}
+  </section>
+  <section class="panel report-detail">
+    <h2 id="rincian-rekap">Rincian rekap</h2>
+    {% if rows %}
+      <table class="report-table" role="table" aria-labelledby="rincian-rekap">
+        <thead role="rowgroup"><tr role="row">
+          <th scope="col" role="columnheader">Project dan klien</th>
+          <th scope="col" role="columnheader">Tanggal masuk dan status</th>
+          <th scope="col" role="columnheader">Pekerja dan peran</th>
+          <th scope="col" role="columnheader">Fee</th>
+          <th scope="col" role="columnheader">Pembayaran</th>
+        </tr></thead>
+        <tbody role="rowgroup">
+          {% for project, assignment in rows %}
+            <tr role="row">
+              <td role="cell" class="report-project">
+                <a href="{% url 'project_detail' project.pk %}"><strong>{{ project.name }}</strong></a>
+                <div class="muted">{{ project.client|default:"Klien belum diisi" }}</div>
+              </td>
+              <td role="cell" class="report-project-date">
+                <div><span class="report-mobile-label">Masuk </span><time datetime="{{ project.received_on|date:'Y-m-d' }}">{{ project.received_on|date:"j M Y" }}</time></div>
+                {% include "projects/project_status.html" %}
+              </td>
+              <td role="cell" class="report-worker">
+                {% if assignment %}
+                  <strong>{{ assignment.worker.first_name }}</strong>{% if not assignment.worker.is_active %} · Akun nonaktif{% endif %}
+                  <div class="muted">{% for role in assignment.roles.all %}{{ role.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+                {% else %}
+                  Belum ditugaskan
+                {% endif %}
+              </td>
+              <td role="cell" class="report-amount">{% if assignment %}<strong>Rp{{ assignment.fee|intcomma }}</strong>{% endif %}</td>
+              <td role="cell" class="report-payment">
+                {% if assignment %}
+                  {% include "projects/payment_status.html" with fee=assignment.fee paid_on=assignment.paid_on payment_status=assignment.payment_status %}
+                  {% if assignment.paid_on %}<div class="muted"><time datetime="{{ assignment.paid_on|date:'Y-m-d' }}">Dibayar {{ assignment.paid_on|date:"j M Y" }}</time></div>{% endif %}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Belum ada data dalam cakupan ini.</p>
+      {% if query %}<a class="button" href="{% url 'report' %}">Hapus filter</a>{% endif %}
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

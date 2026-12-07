@@ -1,0 +1,22 @@
+{% load humanize %}
+<ul class="entries">
+  {% for project in projects %}
+    <li class="row">
+      <div>
+        <a href="{% url 'project_detail' project.id %}">{{ project.name }}</a>
+        {% if project.client %}<div class="muted">{{ project.client }}</div>{% endif %}
+        {% if project.deadline %}<div class="muted">Deadline {{ project.deadline|date:"j M Y" }}</div>{% endif %}
+        {% if project.own_assignment %}
+          <div>Fee Anda <strong>Rp{{ project.own_assignment.fee|intcomma }}</strong> · {{ project.own_assignment.payment_status }}{% if project.own_assignment.paid_on %} · <time datetime="{{ project.own_assignment.paid_on|date:'Y-m-d' }}">{{ project.own_assignment.paid_on|date:"j M Y" }}</time>{% endif %}</div>
+        {% endif %}
+      </div>
+      <div class="project-statuses">
+        {% if overdue_label %}<span class="status status-late">Lewat deadline</span>{% endif %}
+        <span class="status status-{{ project.status }}">{{ project.status_label }}{% if project.archived_at %} · Arsip{% endif %}</span>
+      </div>
+    </li>
+  {% empty %}
+    <li>{{ empty_message }}</li>
+  {% endfor %}
+</ul>
+

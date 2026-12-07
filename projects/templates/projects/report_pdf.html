@@ -1,0 +1,58 @@
+{% load humanize %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Rekap Project</title>
+  <style>
+    @page { size: A4 landscape; margin: 14mm 14mm 17mm;
+      @bottom-right { content: "Halaman " counter(page) " / " counter(pages); color: #475569; font-size: 9pt; }
+    }
+    body { font: 10pt/1.35 sans-serif; color: #172319; margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: 22pt; margin: 0 0 4pt; }
+    p { margin: 0 0 6pt; color: #394a3d; }
+    .report-totals { display: flex; margin: 12pt 0; padding: 10pt; background: #eef4e6; }
+    .report-totals div { flex: 1; padding-right: 10pt; }
+    .report-totals dd { margin: 3pt 0 0; font-size: 13pt; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead { background: #213e30; color: #fff; }
+    th, td { text-align: left; padding: 6pt; border-bottom: .65pt solid #b6c6b7; vertical-align: top; overflow-wrap: anywhere; }
+    tr { break-inside: avoid; }
+    tbody tr:nth-child(even) { background: #f3f7f1; }
+    td strong { display: block; }
+    .money { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <h1>Rekap Project</h1>
+  <p>Dicetak {{ generated_at|date:"j F Y, H.i" }} WIB</p>
+  {% include "projects/report_scope.html" %}
+  {% include "projects/report_totals.html" %}
+  <table>
+    <colgroup>
+      <col style="width:22%"><col style="width:12%"><col style="width:12%">
+      <col style="width:22%"><col style="width:15%"><col style="width:17%">
+    </colgroup>
+    <thead><tr><th>Project dan klien</th><th>Tanggal masuk</th><th>Status project</th><th>Pekerja dan peran</th><th class="money">Fee</th><th>Pembayaran</th></tr></thead>
+    <tbody>
+      {% for project, assignment in rows %}
+        <tr>
+          <td><strong>{{ project.name }}</strong>{{ project.client|default:"Klien belum diisi" }}</td>
+          <td>{{ project.received_on|date:"j M Y" }}</td>
+          <td>{{ project.get_status_display }}{% if project.archived_at %}<br>Arsip{% endif %}</td>
+          {% if assignment %}
+            <td><strong>{{ assignment.worker.first_name }}{% if not assignment.worker.is_active %} · Akun nonaktif{% endif %}</strong>{% for role in assignment.roles.all %}{{ role.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td class="money">Rp{{ assignment.fee|intcomma }}</td>
+            <td>{{ assignment.payment_status }}{% if assignment.paid_on %}<br>{{ assignment.paid_on|date:"j M Y" }}{% endif %}</td>
+          {% else %}
+            <td>Belum ditugaskan</td><td></td><td></td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Belum ada data dalam cakupan ini.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
+

@@ -1,0 +1,7 @@
+<p>
+  Periode masuk {% if filters.month %}{{ filters.month|date:"F Y" }}{% else %}semua periode{% endif %}
+  · {{ scope.archive }} · {{ scope.status }} · {{ scope.payment }}
+  {% if filters.worker %}· Pekerja {{ filters.worker.first_name }} ({{ filters.worker.email }}){% else %}· Semua pekerja{% endif %}
+  {% if filters.q %}· Nama memuat “{{ filters.q }}”{% endif %}
+</p>
+

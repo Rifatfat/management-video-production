@@ -1,0 +1,15 @@
+<dl class="project-fields">
+  <div><dt>Klien</dt><dd>{{ project.client|default:"Belum diisi" }}</dd></div>
+  <div><dt>Tanggal masuk</dt><dd>{{ project.received_on|date:"j M Y" }}</dd></div>
+  <div><dt>Tanggal mulai</dt><dd>{{ project.starts_on|date:"j M Y"|default:"Belum diatur" }}</dd></div>
+  <div><dt>Deadline</dt><dd>{{ project.deadline|date:"j M Y"|default:"Belum diatur" }}</dd></div>
+</dl>
+<h3>Brief</h3>
+<p class="project-text">{{ project.brief|default:"Brief belum tersedia." }}</p>
+<h3>Folder Google Drive</h3>
+{% if project.drive_url %}
+  <a class="button" href="{{ project.drive_url }}" rel="noreferrer">Buka folder Google Drive</a>
+{% else %}
+  <p>Tautan belum tersedia.</p>
+{% endif %}
+

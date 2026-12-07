@@ -1,0 +1,60 @@
+{% extends "projects/studio_project.html" %}
+{% load humanize static %}
+{% block title %}{{ title }}{% endblock %}
+{% block studio_layout %}studio-form{% if not project %} studio-project-create{% endif %}{% endblock %}
+{% block studio_assets %}
+  {{ block.super }}
+  {% if not project %}<script src="{% static 'projects/project-create.js' %}" defer></script>{% endif %}
+{% endblock %}
+{% block content %}
+<a class="back" href="{{ back }}">← {% if project %}Detail project{% else %}Project{% endif %}</a>
+{% if not project %}<div class="project-create-layout">{% endif %}
+<section class="panel">
+  <h1>{{ title }}</h1>
+  {% if project %}<p>{{ project.name }}{% if assignment %} · {{ assignment.worker.first_name }}{% endif %}</p>{% endif %}
+  {% if assignment and role_action %}
+    <p>Fee penugasan tetap sama ketika peran ditambahkan.</p>
+  {% endif %}
+  {% if removing %}<p>Penugasan ini akan dihapus. Riwayat perubahan tetap tersimpan.</p>{% endif %}
+  {% if payment_action %}
+    <p>Fee saat ini <strong>Rp{{ assignment.fee|intcomma }}</strong> · {{ assignment.payment_status }}</p>
+    {% if assignment.paid_on %}<p>Tanggal bayar {{ assignment.paid_on|date:"j M Y" }}</p>{% endif %}
+  {% endif %}
+  {% if archiving %}
+    {% if project.status != 'selesai' %}<p class="notice">Pekerjaan berstatus {{ project.get_status_display|lower }}.</p>{% endif %}
+    <p>Project dipindahkan ke Arsip dan tetap tersedia di rekap. Fee yang belum dibayar tetap bisa dicatat.</p>
+  {% elif restoring %}
+    <p>Project akan kembali ke daftar aktif dengan status dan catatan pembayaran yang sama.</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="notice" role="alert" tabindex="-1" autofocus>
+        <strong>Periksa isian formulir.</strong>
+        {% for field in form.visible_fields %}
+          {% if field.errors %}<div><a href="#{{ field.id_for_label }}">{{ field.label }}</a></div>{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    {{ form.as_div }}
+    <button type="submit" class="{% if removing %}danger{% else %}primary{% endif %}">{% if removing %}Hapus penugasan{% elif archiving %}Arsipkan{% elif restoring %}Pulihkan{% else %}Simpan{% endif %}</button>
+  </form>
+</section>
+{% if not project %}
+  <aside class="panel project-create-summary" aria-labelledby="project-summary-title">
+    <h2 id="project-summary-title">Ringkasan project</h2>
+    <div class="project-summary-identity">
+      <h3 data-preview="name" data-empty="Project baru">Project baru</h3>
+      <p data-preview="client" data-empty="Klien belum diisi">Klien belum diisi</p>
+    </div>
+    <dl class="project-summary-dates">
+      <div><dt>Tanggal masuk</dt><dd data-preview="received_on">—</dd></div>
+      <div><dt>Tanggal mulai</dt><dd data-preview="starts_on">—</dd></div>
+      <div><dt>Deadline</dt><dd data-preview="deadline">—</dd></div>
+    </dl>
+    <p class="project-summary-next muted">Setelah menyimpan, buka detail project untuk menambah pekerja dan menjadwalkan kegiatan.</p>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}
+

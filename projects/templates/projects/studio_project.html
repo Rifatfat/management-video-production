@@ -1,0 +1,6 @@
+{% extends "accounts/studio.html" %}
+{% load static %}
+{% block studio_assets %}
+  <link rel="stylesheet" href="{% static 'projects/project.css' %}">
+{% endblock %}
+{% block navigation %}{% include "accounts/studio_nav.html" with project_area=True %}{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "projects/studio_project.html" %}
+{% load humanize %}
+{% block title %}Riwayat project{% endblock %}
+{% block content %}
+<div class="studio-heading"><h1>Riwayat project</h1>{% include "accounts/studio_account_link.html" %}</div>
+<section class="panel">
+  <form method="get" class="project-filter">
+    {{ form.as_div }}
+    <div class="actions">
+      <button type="submit">Terapkan filter</button>
+      {% if request.GET %}<a class="button" href="{{ request.path }}">Reset filter</a>{% endif %}
+    </div>
+  </form>
+</section>
+{% if not form.errors %}
+  <section class="panel" aria-label="Riwayat penugasan">
+    {% if load_failed %}
+      <p role="alert">Riwayat belum bisa dimuat.</p>
+      <a class="button" href="{{ request.get_full_path }}">Coba lagi</a>
+    {% else %}
+      <ul class="entries">
+        {% for assignment in assignments %}
+          <li class="row">
+            <div>
+              <a href="{% url 'project_detail' assignment.project_id %}">{{ assignment.project.name }}</a>
+              <div class="muted">{{ assignment.project.received_on|date:"j M Y" }} · {{ assignment.project.get_status_display }}{% if assignment.project.archived_at %} · Arsip{% endif %}</div>
+            </div>
+            <div>
+              <strong>Rp{{ assignment.fee|intcomma }}</strong> · {{ assignment.payment_status }}
+              {% if assignment.paid_on %}<div class="muted">Dibayar {{ assignment.paid_on|date:"j M Y" }}</div>{% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li>Belum ada penugasan dalam cakupan ini.</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}
+

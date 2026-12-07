@@ -1,0 +1,21 @@
+{% extends "accounts/studio.html" %}
+{% block title %}Pratinjau WhatsApp{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'activity_detail' activity.pk %}">← Detail kegiatan</a>
+<section class="panel">
+  <h1>Pratinjau WhatsApp</h1>
+  <p>Penerima {{ worker }}</p>
+  {% if url %}
+    <p>{{ number }}</p>
+    <p class="notice project-text">{{ message }}</p>
+    <p>Periksa pesan lalu tekan Kirim di WhatsApp.</p>
+    <a class="button primary" href="{{ url }}" target="_blank" rel="noopener noreferrer">Buka WhatsApp</a>
+  {% elif number %}
+    <p role="status">Format nomor WhatsApp pekerja tidak valid.</p>
+  {% else %}
+    <p role="status">Nomor WhatsApp pekerja belum diisi.</p>
+  {% endif %}
+</section>
+{% endblock %}
+

@@ -1,0 +1,11 @@
+{% extends "accounts/base.html" %}
+{% block title %}Periksa kembali project{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Periksa kembali project</h1>
+  <p role="alert">{{ error }}</p>
+  <a class="button primary" href="{{ back }}">Muat ulang detail</a>
+</section>
+{% endblock %}
+

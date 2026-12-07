@@ -1,0 +1,8 @@
+{% load humanize %}
+<dl class="report-totals">
+  <div><dt>{% if filters.worker %}Project yang melibatkan pekerja terpilih{% else %}Project dalam cakupan{% endif %}</dt><dd>{{ project_count }}</dd></div>
+  <div><dt>Total fee</dt><dd>{% if animate_totals %}{% include "accounts/home_count.html" with value=fee.total prefix="Rp" %}{% else %}Rp{{ fee.total|intcomma }}{% endif %}</dd></div>
+  <div><dt>Sudah dibayar</dt><dd class="status-selesai">{% if animate_totals %}{% include "accounts/home_count.html" with value=fee.paid prefix="Rp" %}{% else %}Rp{{ fee.paid|intcomma }}{% endif %}</dd></div>
+  <div><dt>Belum dibayar</dt><dd class="status-ditunda">{% if animate_totals %}{% include "accounts/home_count.html" with value=fee.unpaid prefix="Rp" %}{% else %}Rp{{ fee.unpaid|intcomma }}{% endif %}</dd></div>
+</dl>
+

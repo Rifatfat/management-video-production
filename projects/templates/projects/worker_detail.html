@@ -1,0 +1,42 @@
+{% extends "projects/studio_project.html" %}
+{% load humanize %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="studio-heading project-back">
+  {% if project.archived_at %}
+    <a class="back" href="{% url 'project_archive' %}">← Arsip project saya</a>
+  {% else %}
+    <a class="back" href="{% url 'project_list' %}">← Project saya</a>
+  {% endif %}
+  {% include "accounts/studio_account_link.html" %}
+</div>
+<div class="studio-heading">
+  <h1>{{ project.name }}</h1>
+  {% include "projects/project_status.html" %}
+</div>
+<div class="project-detail-grid project-worker-grid">
+  <section class="panel project-own-fee">
+    <h2>Fee saya</h2>
+    <div class="project-payment">
+      <strong class="project-money">Rp{{ own_fee|intcomma }}</strong>
+      {% include "projects/payment_status.html" with fee=own_fee %}
+    </div>
+    {% if paid_on %}<p class="muted">Tanggal bayar {{ paid_on|date:"j M Y" }}</p>{% endif %}
+  </section>
+  <section class="panel project-worker-data">
+    <h2>Data project</h2>
+    {% include "projects/project_fields.html" %}
+  </section>
+  {% include "projects/activity_links.html" %}
+  <section class="panel">
+    <h2>Tim project</h2>
+    <ul class="entries">
+      {% for member in team %}
+        <li><strong>{{ member.name }}</strong><div class="muted">{{ member.roles|join:", " }}</div></li>
+      {% empty %}
+        <li>Belum ada anggota tim.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

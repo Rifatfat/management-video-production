@@ -1,0 +1,21 @@
+<section class="panel">
+  <div class="row">
+    <h2>Kegiatan project</h2>
+    {% if user.role == 'admin' and not project.archived_at %}
+      <a class="button" href="{% url 'activity_create' project.id %}">Jadwalkan kegiatan</a>
+    {% endif %}
+  </div>
+  <ul class="entries">
+    {% for activity in activities %}
+      <li>
+        <a href="{% url 'activity_detail' activity.id %}">{{ activity.name }}</a>
+        <div class="muted">{{ activity.when }}</div>
+        {% if activity.location %}<div class="muted">{{ activity.location }}</div>{% endif %}
+      </li>
+    {% empty %}
+      <li>Belum ada kegiatan.</li>
+    {% endfor %}
+  </ul>
+  {% if project.deadline %}<p class="project-deadline">Deadline · <time datetime="{{ project.deadline|date:'Y-m-d' }}">{{ project.deadline|date:"j M Y" }}</time> · WIB</p>{% endif %}
+</section>
+

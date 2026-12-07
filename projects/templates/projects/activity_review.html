@@ -1,0 +1,36 @@
+{% extends "accounts/studio.html" %}
+{% block title %}Tinjau jadwal{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Tinjau jadwal</h1>
+  <p>{{ project.name }} · {{ candidate.name }}</p>
+  {% if previous %}<p>Jadwal lama {{ previous }}</p>{% endif %}
+  <p><strong>{% if previous %}Jadwal baru {% endif %}{{ when }}</strong></p>
+  {% if candidate.location %}<p>Lokasi {{ candidate.location }}</p>{% endif %}
+  {% if candidate.notes %}<p class="project-text">{{ candidate.notes }}</p>{% endif %}
+  {% if conflicts %}
+    <div class="notice">
+      <h2>Periksa jadwal kru</h2>
+      <ul>
+        {% for conflict in conflicts %}
+          <li>
+            {% if conflict.timed %}Bentrok jam{% else %}Ada kegiatan lain pada tanggal yang sama{% endif %}
+            untuk {{ conflict.crew|join:", " }} pada {{ conflict.event.name }} ({{ conflict.event.project.name }}).
+          </li>
+        {% endfor %}
+      </ul>
+      <p>Anda tetap bisa menyimpan jadwal ini.</p>
+    </div>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="actions">
+      <button type="submit" name="step" value="edit">Kembali ke isian</button>
+      <button type="submit" class="primary" name="step" value="save">Simpan jadwal</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
