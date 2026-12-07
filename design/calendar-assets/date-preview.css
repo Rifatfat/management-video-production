@@ -1,0 +1,50 @@
+[data-preview-cell]:has(.is-previewed) {
+  background-color: var(--date-hover, #3a485b);
+  box-shadow: inset 0 0 0 1px var(--date-hover-ring, #a9c9ff91);
+}
+@media (any-hover: hover) {
+  [data-preview-cell]:has([data-preview-date]):hover {
+    background-color: var(--date-hover, #3a485b);
+    box-shadow: inset 0 0 0 1px var(--date-hover-ring, #a9c9ff91);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-preview-cell]:has([data-preview-date]) {
+    transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
+  }
+}
+
+.date-preview {
+  display: none;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 24px));
+  max-height: min(360px, 55vh);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--date-preview-border, #a9c9ff82);
+  border-radius: 20px;
+  background: var(--date-preview-fill, linear-gradient(150deg, #55647ee8, #242c38f5 52%));
+  color: #f7f4ea;
+  box-shadow: inset 0 1px #ffffff50, 0 18px 48px #080c15a6;
+  backdrop-filter: blur(22px) saturate(145%);
+  overflow-wrap: anywhere;
+}
+.date-preview h2 { margin: 0 0 8px; font-size: 1rem; }
+.date-preview .agenda-items, .date-preview .agenda-list { gap: 6px; }
+.date-preview .agenda-row, .date-preview .agenda-list a.agenda-row { padding: 8px 10px; gap: 6px; }
+.date-preview .agenda-date { display: none; }
+.date-preview .agenda-list a.agenda-row { grid-template-columns: minmax(0, 1fr) auto; }
+.date-preview .agenda-list a:focus-visible { outline-offset: -2px; }
+.date-preview p { margin: 0; }
+.date-preview:popover-open { display: block; }
+.date-preview-note { display: block; margin-top: 4px; font-size: .8125rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .date-preview:popover-open { animation: date-preview-in 360ms cubic-bezier(.16,1,.3,1) both; }
+}
+@keyframes date-preview-in {
+  from { opacity: 0; transform: translateY(-8px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
