@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review desain — Management Video Production</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kalender.css?v=motion-gelombang">
+  <link rel="stylesheet" href="akun.css?v=grafit-semua">
+  <style>
+    .review-index { max-width: 1000px; margin: auto; padding: 40px 16px; }
+    .review-index header { margin-bottom: 24px; }
+    .review-index header p { margin-top: 8px; max-width: 58ch; }
+    .review-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .review-grid h2 + p { margin-top: 8px; }
+    .review-link {
+      display: inline-flex; min-height: 44px; align-items: center;
+      padding: 8px 14px; border-radius: 12px; border: 1px solid var(--control);
+      color: var(--text); font-size: 14px; text-decoration: none;
+    }
+    .review-link.primary { color: var(--on-accent); border-color: var(--accent); }
+    .review-link:hover { text-decoration: underline; }
+    @media (max-width: 767px) { .review-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="review-bar">Management Video Production <span class="muted">Review desain</span></div>
+  <main class="review-index">
+    <header>
+      <h1>Prototype admin dan pekerja</h1>
+      <p class="muted">Pilih alur yang mau dicoba. Setiap demo memakai data fiktif dan kembali ke kondisi awal saat dimuat ulang.</p>
+    </header>
+    <div class="review-grid">
+      <section class="account-card">
+        <h2>Admin</h2>
+        <p class="account-meta">Kelola akun, tinjau project, dan catat pembayaran. Di HP, menu Pekerja dan Rekap ada di Lainnya.</p>
+        <div class="account-actions">
+          <a class="review-link primary" href="prototype-akun.html?layar=Pekerja">Login admin</a>
+          <a class="review-link" href="prototype-pembayaran.html?screen=Beranda">Beranda admin</a>
+        </div>
+      </section>
+      <section class="account-card">
+        <h2>Pekerja</h2>
+        <p class="account-meta">Masuk sebagai Budi, ganti password sementara, lalu buka tugas, jadwal, dan fee pribadi.</p>
+        <div class="account-actions">
+          <a class="review-link primary" href="prototype-akun.html?contoh=Budi">Login Budi</a>
+          <a class="review-link" href="prototype-pembayaran.html?role=worker&amp;screen=Beranda">Beranda Budi</a>
+          <a class="review-link" href="prototype-pembayaran.html?role=worker&amp;screen=Riwayat">Riwayat Budi</a>
+        </div>
+      </section>
+      <section class="account-card">
+        <h2>Buat project di Figma</h2>
+        <p class="account-meta">Simulasi klik dari data project, tim dan fee, hingga tinjau dan simpan.</p>
+        <div class="account-actions">
+          <a class="review-link" href="https://www.figma.com/proto/MJOrhU30kvVHWbteoKCUJo?node-id=8-308&amp;starting-point-node-id=8%3A308">Admin HP</a>
+          <a class="review-link" href="https://www.figma.com/proto/MJOrhU30kvVHWbteoKCUJo?node-id=8-185&amp;starting-point-node-id=8%3A185">Admin PC</a>
+        </div>
+      </section>
+      <section class="account-card">
+        <h2>Kalender dan rekap</h2>
+        <p class="account-meta">Ubah jadwal dan tinjau template WhatsApp, atau periksa rekap dengan filter November.</p>
+        <div class="account-actions">
+          <a class="review-link" href="prototype-kalender.html">Kalender</a>
+          <a class="review-link" href="prototype-pembayaran.html?screen=Rekap">Rekap</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalender — Management Video Production</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kalender.css?v=cell-hover">
+  <link rel="stylesheet" href="calendar-assets/date-preview.css?v=4">
+  <script src="navigasi.js?v=motion-hitung-750" defer></script>
+  <script src="data-demo.js?v=2" defer></script>
+  <script src="calendar-assets/date-preview.js?v=3" defer></script>
+  <script src="kalender.js?v=2" defer></script>
+</head>
+<body>
+  <div id="date-preview" class="date-preview" popover="manual" aria-labelledby="date-preview-title">
+    <h2 id="date-preview-title"></h2>
+    <div class="date-preview-body"></div>
+  </div>
+  <div class="review-bar">
+    <span>Prototype kalender <span class="muted">· Data fiktif</span></span>
+    <div class="review-actions">
+      <label for="role">Lihat sebagai</label>
+      <select id="role"><option value="admin">Admin</option><option value="worker">Budi · Pekerja</option></select>
+      <button id="reset" class="quiet">Ulangi demo</button>
+    </div>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar glass" aria-label="Navigasi utama">
+      <div class="brand">Management<span>Video Production</span></div>
+      <nav id="desktop-nav"></nav>
+      <div class="identity"><span class="avatar" aria-hidden="true">AD</span><div id="identity">Admin<span>Pengelola project</span></div></div>
+      <button class="quiet" data-nav="Akun">Akun</button>
+    </aside>
+    <main id="main">
+      <header class="page-header">
+        <div><p class="eyebrow" id="scope">Semua project</p><h1>Kalender</h1></div>
+        <button class="primary" id="add-event"><span aria-hidden="true">＋</span> Kegiatan</button>
+      </header>
+      <div class="calendar-tools">
+        <div class="period-controls">
+          <button class="square" id="prev-month" aria-label="Bulan sebelumnya">‹</button>
+          <h2 id="period"></h2>
+          <button class="square" id="next-month" aria-label="Bulan berikutnya">›</button>
+        </div>
+        <div class="view-controls"><button id="today" hidden>Kembali ke November</button><div class="segmented" aria-label="Tampilan kalender"><button id="month-view" aria-pressed="true">Bulan</button><button id="agenda-view" aria-pressed="false">Agenda</button></div></div>
+      </div>
+      <div class="context-row"><span id="zone-context">Jam mengikuti zona kegiatan</span><div class="legend"><span class="legend-a">Profil Usaha</span><span class="legend-b" id="legend-b">Kampanye November</span><span>◇ Deadline</span></div></div>
+      <div id="calendar"></div>
+    </main>
+  </div>
+  <nav class="mobile-nav glass" id="mobile-nav" aria-label="Navigasi utama HP"></nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="details" aria-labelledby="detail-title"><div class="dialog-content" id="detail-content"></div></dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="event-form" novalidate>
+      <div class="dialog-heading"><div><p class="eyebrow">Jadwal project</p><h2 id="editor-title">Ubah kegiatan</h2></div><button type="button" class="square" data-close="editor" aria-label="Tutup form">×</button></div>
+      <div id="form-error" class="alert error" role="alert" tabindex="-1" hidden></div>
+      <label for="project">Project</label><select id="project" name="project"><option value="a">Profil Usaha</option><option value="b">Kampanye November · Ditunda</option></select>
+      <label for="event-name">Nama kegiatan <span class="required">*</span></label><input id="event-name" name="name" autocomplete="off" required><p id="name-error" class="field-error"></p>
+      <div class="form-grid"><div><label for="start-date">Tanggal mulai <span class="required">*</span></label><input type="date" id="start-date" name="date" required></div><div><label for="end-date">Tanggal akhir <span class="required">*</span></label><input type="date" id="end-date" name="end" required><p id="date-error" class="field-error"></p></div></div>
+      <label class="checkbox"><input type="checkbox" id="all-day" name="allDay">Sepanjang hari</label>
+      <div class="form-grid" id="time-fields"><div><label for="start-time">Jam mulai</label><input type="time" id="start-time" name="time"></div><div><label for="end-time">Jam selesai <span class="muted">(opsional)</span></label><input type="time" id="end-time" name="endTime"><p id="time-error" class="field-error"></p></div></div>
+      <label for="timezone">Zona waktu kegiatan</label><select id="timezone" name="zone"><option value="Asia/Jakarta">WIB · Jakarta (UTC+7)</option><option value="Asia/Makassar">WITA · Makassar (UTC+8)</option><option value="Asia/Jayapura">WIT · Jayapura (UTC+9)</option></select>
+      <label for="location">Lokasi <span class="muted">(opsional)</span></label><input id="location" name="location" autocomplete="off">
+      <label for="notes">Keterangan <span class="muted">(opsional)</span></label><textarea id="notes" name="notes" rows="2"></textarea>
+      <p class="form-help" id="participants"></p>
+      <div id="schedule-warning" class="alert warning" aria-live="polite" hidden></div>
+      <footer class="dialog-footer"><button type="button" data-close="editor">Batal</button><button type="submit" class="primary">Tinjau perubahan</button></footer>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title"><div class="dialog-content" id="confirm-content"></div></dialog>
+  <dialog id="messages" aria-labelledby="message-title"><div class="dialog-content" id="message-content"></div></dialog>
+  <dialog id="day" aria-labelledby="day-title"><div class="dialog-content" id="day-content"></div></dialog>
+  <dialog id="more-menu" aria-labelledby="more-title"><div class="dialog-content">
+    <div class="dialog-heading"><h2 id="more-title">Lainnya</h2><button class="square" data-close="more-menu" aria-label="Tutup">×</button></div>
+    <div class="agenda-items"><button data-nav="Pekerja">Pekerja</button><button data-nav="Rekap">Rekap</button><button data-nav="Akun">Akun</button></div>
+  </div></dialog>
+</body>
+</html>

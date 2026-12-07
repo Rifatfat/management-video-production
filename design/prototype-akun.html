@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — Management Video Production</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kalender.css?v=motion-gelombang">
+  <link rel="stylesheet" href="akun.css?v=grafit-semua">
+  <link rel="stylesheet" href="beranda.css?v=grafit-semua">
+  <script src="navigasi.js?v=motion-hitung-750" defer></script>
+  <script src="data-demo.js" defer></script>
+  <script src="beranda.js?v=motion-hitung" defer></script>
+  <script src="akun.js?v=motion-gelombang" defer></script>
+</head>
+<body>
+  <div class="review-bar">
+    <span>Prototype akun <span class="muted">· Gunakan data fiktif</span></span>
+    <div class="account-demo-actions">
+      <button class="quiet" id="expire" hidden>Simulasi sesi habis</button>
+      <button class="quiet" id="restart">Ulangi demo</button>
+    </div>
+  </div>
+  <main id="auth" class="auth-shell"><section class="auth-card"></section></main>
+  <div id="workspace" hidden>
+    <div class="app-shell">
+      <aside class="sidebar glass">
+        <div class="brand">Management<span>Video Production</span></div>
+        <nav id="desktop-nav" aria-label="Navigasi utama"></nav>
+        <button class="quiet account-entry" data-view="Akun">Akun</button>
+      </aside>
+      <main id="main"></main>
+    </div>
+    <nav id="mobile-nav" class="mobile-nav glass" aria-label="Navigasi utama HP"></nav>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content" class="dialog-content"></div></dialog>
+</body>
+</html>
