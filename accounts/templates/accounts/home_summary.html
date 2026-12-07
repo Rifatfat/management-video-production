@@ -1,0 +1,38 @@
+{% load l10n %}
+<div class="home-summary">
+  <section class="panel home-metric home-total">
+    <div class="metric-heading"><h2>Total fee project</h2><span class="metric-symbol" aria-hidden="true">Rp</span></div>
+    <strong class="metric-amount">{% include "accounts/home_count.html" with value=fee.total prefix="Rp" %}</strong>
+    <p class="metric-footer home-meta">Semua penugasan · Termasuk arsip</p>
+  </section>
+  <section class="panel home-metric home-paid">
+    <div class="metric-heading"><h2>Sudah dibayar</h2><span class="metric-symbol symbol-paid" aria-hidden="true"></span></div>
+    <strong class="metric-amount">{% include "accounts/home_count.html" with value=fee.paid prefix="Rp" %}</strong>
+    <div class="metric-footer metric-progress">
+      {% if fee.total %}
+        <p class="home-meta">{{ paid_percent }}% dari total fee</p>
+        <progress class="home-progress" value="{{ fee.paid|unlocalize }}" max="{{ fee.total|unlocalize }}" aria-label="Proporsi fee yang sudah dibayar"></progress>
+      {% else %}
+        <p class="home-meta">Belum ada fee tercatat</p>
+      {% endif %}
+    </div>
+  </section>
+  <section class="panel home-metric home-unpaid">
+    <div class="metric-heading"><h2>Belum dibayar</h2><span class="metric-symbol" aria-hidden="true">!</span></div>
+    <strong class="metric-amount">{% include "accounts/home_count.html" with value=fee.unpaid prefix="Rp" %}</strong>
+    <div class="metric-footer"><a class="metric-link" href="{% url 'report' %}?payment=unpaid">Lihat rincian <span aria-hidden="true">→</span></a></div>
+  </section>
+  <section class="panel home-metric home-status-card">
+    <div class="metric-heading">
+      <div><h2>Status pekerjaan</h2><p class="home-meta">{{ project_counts.total }} project di luar arsip</p></div>
+      <span class="metric-symbol symbol-status" aria-hidden="true"></span>
+    </div>
+    <dl class="home-stats">
+      <div><dt>Belum mulai</dt><dd>{% include "accounts/home_count.html" with value=project_counts.not_started %}</dd></div>
+      <div><dt class="status-berjalan">Berjalan</dt><dd>{% include "accounts/home_count.html" with value=project_counts.running %}</dd></div>
+      <div><dt class="status-ditunda">Ditunda</dt><dd>{% include "accounts/home_count.html" with value=project_counts.paused %}</dd></div>
+      <div><dt class="status-selesai">Selesai</dt><dd>{% include "accounts/home_count.html" with value=project_counts.done %}</dd></div>
+    </dl>
+    <div class="metric-footer"><a class="metric-link" href="#perhatian">{{ project_counts.overdue }} lewat deadline <span aria-hidden="true">→</span></a></div>
+  </section>
+</div>

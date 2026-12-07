@@ -1,0 +1,49 @@
+{% extends "accounts/workers_base.html" %}
+{% block title %}Profil pekerja{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'workers' %}">← Pekerja</a>
+{% if load_failed %}
+<h1>Profil pekerja</h1>
+{% include "accounts/worker_load_error.html" %}
+{% else %}
+<div class="studio-heading">
+  <h1>{{ worker.first_name }}</h1>
+  {% include "accounts/worker_status.html" %}
+</div>
+<div class="account-profile">
+<div class="account-column">
+<section class="panel">
+  <h2>Akses akun</h2>
+  <dl class="account-fields">
+    <div><dt>Email</dt><dd>{{ worker.email }}</dd></div>
+    <div><dt>WhatsApp</dt><dd>{{ worker.whatsapp|default:"Nomor belum diisi." }}</dd></div>
+  </dl>
+  {% if worker.is_active %}
+    <div class="actions">
+      <a class="button" href="{% url 'update_worker' worker.pk 'reset' %}">Reset password</a>
+      <a class="button danger" href="{% url 'update_worker' worker.pk 'nonaktifkan' %}">Nonaktifkan akun</a>
+    </div>
+  {% endif %}
+</section>
+<section class="panel">
+  <h2>Project yang ditangani</h2>
+  {% include "projects/project_rows.html" with empty_message="Belum ada penugasan project." %}
+</section>
+</div>
+<section class="panel">
+  <h2>Riwayat akun</h2>
+  <ul class="entries">
+    {% for entry in history %}
+      <li>
+        <strong>{{ entry.get_action_display }}</strong>
+        <div class="muted">{{ entry.actor.first_name }} · {{ entry.created_at|date:"j M Y, H.i" }} WIB</div>
+      </li>
+    {% empty %}
+      <li>Belum ada tindakan tercatat.</li>
+    {% endfor %}
+  </ul>
+</section>
+</div>
+{% endif %}
+{% endblock %}
+

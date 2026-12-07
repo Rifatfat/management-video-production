@@ -1,0 +1,15 @@
+{% extends "accounts/workers_base.html" %}
+{% block title %}Password sementara{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Password sementara</h1>
+  <p>Salin dan berikan password ini kepada {{ worker.first_name }} melalui saluran pribadi. Password ini tampil sekali.</p>
+  <dl class="account-fields">
+    <dt>Email</dt><dd>{{ worker.email }}</dd>
+    <dt>Password sementara</dt><dd><code id="password-sementara">{{ temporary_password }}</code></dd>
+  </dl>
+  <a class="button primary" href="{% url 'worker_profile' worker.pk %}">Selesai</a>
+</section>
+{% endblock %}
+

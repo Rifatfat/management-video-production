@@ -1,0 +1,50 @@
+<a class="home-skip button" href="#konten">Lewati ke konten</a>
+<aside class="home-sidebar home-navigation">
+  <div class="brand">Management <span>Video Production</span></div>
+  <nav class="liquid-sidebar-nav" aria-label="Navigasi utama">
+    <div class="liquid-sidebar-layer" aria-hidden="true">
+      <div class="pill-trail"></div>
+      <div class="pill-main"></div>
+    </div>
+    <a href="{% url 'home' %}" {% if request.resolver_match.url_name == "home" %}aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="home" %}Beranda</a>
+    {% if user.role == 'admin' %}
+      <a href="{% url 'project_list' %}"{% if project_area and not archived and not project.archived_at %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="project" %}Project</a>
+      <a href="{% url 'production_calendar' %}"{% if not project_area and not report_area and not workers_area and not account_area and request.resolver_match.url_name != "home" %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="calendar" %}Kalender</a>
+      <a href="{% url 'workers' %}"{% if workers_area %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="workers" %}Pekerja</a>
+      <a href="{% url 'report' %}"{% if report_area %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="report" %}Rekap</a>
+      <a href="{% url 'project_archive' %}"{% if project_area %}{% if archived or project.archived_at %} aria-current="page"{% endif %}{% endif %}>{% include "accounts/home_icon.html" with icon="archive" %}Arsip</a>
+    {% else %}
+      <a href="{% url 'production_calendar' %}"{% if not project_area and not account_area and request.resolver_match.url_name != "home" %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="calendar" %}Kalender</a>
+      <a href="{% url 'worker_history' %}"{% if request.resolver_match.url_name == 'worker_history' %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="history" %}Riwayat</a>
+    {% endif %}
+  </nav>
+  <div class="studio-sidebar-account">
+    <a class="button" href="{% url 'account' %}"{% if account_area %} aria-current="page"{% endif %}>Akun</a>
+    <form action="{% url 'logout' %}" method="post">
+      {% csrf_token %}<button type="submit">Keluar</button>
+    </form>
+  </div>
+</aside>
+<nav class="home-tabs home-navigation studio-goo-nav" aria-label="Navigasi utama">
+  <a href="{% url 'home' %}" {% if request.resolver_match.url_name == "home" %}aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="home" %}Beranda</a>
+  {% if user.role == 'admin' %}
+    <a href="{% url 'project_list' %}"{% if project_area %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="project" %}Project</a>
+  {% endif %}
+  <a href="{% url 'production_calendar' %}"{% if not project_area and not report_area and not workers_area and not account_area and request.resolver_match.url_name != "home" %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="calendar" %}Kalender</a>
+  {% if user.role == 'admin' %}
+    <details class="home-more">
+      <summary{% if report_area or workers_area or account_area %} class="studio-current-section"{% endif %}>{% include "accounts/home_icon.html" with icon="more" %}Lainnya</summary>
+      <div class="home-more-menu">
+        <a href="{% url 'workers' %}"{% if workers_area %} aria-current="page"{% endif %}>Pekerja</a>
+        <a href="{% url 'report' %}"{% if report_area %} aria-current="page"{% endif %}>Rekap</a>
+        <a href="{% url 'project_archive' %}">Arsip</a>
+        <a href="{% url 'account' %}"{% if account_area %} aria-current="page"{% endif %}>Akun</a>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}<button type="submit">Keluar</button>
+        </form>
+      </div>
+    </details>
+  {% else %}
+    <a href="{% url 'worker_history' %}"{% if request.resolver_match.url_name == 'worker_history' %} aria-current="page"{% endif %}>{% include "accounts/home_icon.html" with icon="history" %}Riwayat</a>
+  {% endif %}
+</nav>

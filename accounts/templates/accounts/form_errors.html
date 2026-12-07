@@ -1,0 +1,8 @@
+{% if form.errors %}
+  <div class="notice account-warning account-form-errors" role="alert" tabindex="-1" autofocus>
+    <strong>Periksa isian formulir.</strong>
+    {% for field in form.visible_fields %}
+      {% if field.errors %}<div><a href="#{{ field.id_for_label }}">{{ field.label }}</a></div>{% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

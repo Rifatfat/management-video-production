@@ -1,0 +1,1 @@
+{% load humanize l10n %}{% if value %}<span class="summary-count" data-count="{{ value|unlocalize }}" data-prefix="{{ prefix|default:'' }}"><span>{{ prefix|default:"" }}{{ value|intcomma }}</span><span class="count-current" aria-hidden="true"></span></span>{% else %}{{ prefix|default:"" }}{{ value|intcomma }}{% endif %}

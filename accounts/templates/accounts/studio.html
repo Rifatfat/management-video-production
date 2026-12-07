@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block assets %}
+  <link rel="stylesheet" href="{% static 'accounts/studio.css' %}">
+  <script src="{% static 'accounts/studio.js' %}" defer></script>
+  {% block studio_assets %}{% endblock %}
+{% endblock %}
+{% block body_class %}studio-page{% endblock %}
+{% block layout %}studio-main {% block studio_layout %}{% endblock %}{% endblock %}
+{% block navigation %}{% include "accounts/studio_nav.html" %}{% endblock %}

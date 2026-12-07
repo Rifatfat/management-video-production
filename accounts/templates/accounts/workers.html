@@ -1,0 +1,26 @@
+{% extends "accounts/workers_base.html" %}
+{% block title %}Pekerja{% endblock %}
+{% block content %}
+<div class="studio-heading">
+  <div><h1>Pekerja</h1><p class="muted">Akun dan project yang ditangani</p></div>
+  <a class="button primary" href="{% url 'create_worker' %}">Buat akun</a>
+</div>
+{% if load_failed %}
+  {% include "accounts/worker_load_error.html" %}
+{% else %}
+  <ul class="account-list" aria-label="Daftar akun pekerja">
+    {% for worker in workers %}
+      <li class="panel row">
+        <div>
+          <a href="{% url 'worker_profile' worker.pk %}"><strong>{{ worker.first_name }}</strong></a>
+          <div class="muted">{{ worker.email }}</div>
+        </div>
+        {% include "accounts/worker_status.html" %}
+      </li>
+    {% empty %}
+      <li class="panel">Belum ada akun pekerja.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Beranda{% endblock %} · Management Video Production</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'accounts/app.css' %}">
+  {% block assets %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if user.is_authenticated %}
+  <svg class="studio-goo-definition" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <filter id="liquid-gooey" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+        <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+      </filter>
+      <filter id="studio-nav-goo" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7" />
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" />
+      </filter>
+    </defs>
+  </svg>
+  {% endif %}
+  {% block navigation %}
+  <header>
+    <div class="bar">
+      <span class="brand">Management Video Production</span>
+      {% if user.is_authenticated %}
+        <nav aria-label="Navigasi utama">
+          {% if not user.must_change_password %}
+            <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Beranda</a>
+            <a href="{% url 'project_list' %}" {% if request.resolver_match.url_name == 'project_list' %}aria-current="page"{% endif %}>Project</a>
+            <a href="{% url 'production_calendar' %}" {% if request.resolver_match.url_name == 'production_calendar' %}aria-current="page"{% endif %}>Kalender</a>
+            {% if user.role == 'admin' %}
+              <a href="{% url 'workers' %}" {% if request.resolver_match.url_name == 'workers' %}aria-current="page"{% endif %}>Pekerja</a>
+              <a href="{% url 'report' %}" {% if request.resolver_match.url_name == 'report' %}aria-current="page"{% endif %}>Rekap</a>
+            {% else %}
+              <a href="{% url 'worker_history' %}" {% if request.resolver_match.url_name == 'worker_history' %}aria-current="page"{% endif %}>Riwayat</a>
+            {% endif %}
+          {% endif %}
+          <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Keluar</button>
+          </form>
+        </nav>
+      {% endif %}
+    </div>
+  </header>
+  {% endblock %}
+  <main id="konten" tabindex="-1" class="{% block layout %}{% endblock %}">
+    {% for message in messages %}
+      <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+

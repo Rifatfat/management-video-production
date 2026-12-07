@@ -1,0 +1,17 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block content %}
+<section class="panel auth-card">
+  {% include "accounts/brand.html" %}
+  <h1>Masuk</h1>
+  {% if next %}<p>Masuk untuk melanjutkan ke halaman yang Anda buka.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {{ form.as_div }}
+    <button type="submit" class="primary">Masuk</button>
+  </form>
+  <p class="muted auth-help">Perlu bantuan akses? Hubungi admin.</p>
+</section>
+{% endblock %}
+

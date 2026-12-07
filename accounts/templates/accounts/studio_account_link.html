@@ -1,0 +1,3 @@
+{% if user.role != 'admin' %}
+  <a class="button studio-worker-account" href="{% url 'account' %}">Akun</a>
+{% endif %}

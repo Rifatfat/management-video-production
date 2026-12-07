@@ -1,0 +1,9 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block assets %}
+  <link rel="stylesheet" href="{% static 'accounts/account.css' %}">
+  <script src="{% static 'accounts/password.js' %}" defer></script>
+{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block layout %}narrow auth-main{% endblock %}
+{% block navigation %}{% endblock %}

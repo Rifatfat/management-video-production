@@ -1,0 +1,116 @@
+{% extends "accounts/studio.html" %}
+{% load static humanize l10n %}
+{% block studio_assets %}
+  <link rel="stylesheet" href="{% static 'accounts/home.css' %}">
+  <script src="{% static 'accounts/home.js' %}" defer></script>
+{% endblock %}
+{% block studio_layout %}home{% endblock %}
+{% block content %}
+<div class="studio-heading">
+  <div>
+    <h1>Beranda {{ user.get_role_display|lower }}</h1>
+    <p>Halo, {{ user.first_name }}.</p>
+  </div>
+  {% if user.role == 'admin' and not load_failed %}
+    <div class="actions">
+      <a class="button" href="{% url 'choose_activity_project' %}">Jadwalkan kegiatan</a>
+      <a class="button primary" href="{% url 'project_create' %}">Buat project</a>
+    </div>
+  {% elif user.role != 'admin' %}
+    {% include "accounts/studio_account_link.html" %}
+  {% endif %}
+</div>
+{% if load_failed %}
+  <section class="panel home-error" aria-labelledby="home-error-title">
+    <h2 id="home-error-title">Data Beranda belum bisa dimuat</h2>
+    <p>Coba muat ulang Beranda.</p>
+    <a class="button" href="{% url 'home' %}">Coba lagi</a>
+  </section>
+{% elif user.role == 'admin' %}
+  {% include "accounts/home_summary.html" %}
+  <div class="home-grid">
+    <div class="home-column">
+      <section class="panel home-schedule">
+        <h2>Jadwal &amp; deadline terdekat</h2>
+        {% include "projects/agenda_rows.html" with agenda=upcoming %}
+        <a class="button" href="{% url 'production_calendar' %}?mode=agenda">Buka agenda</a>
+      </section>
+      <section class="panel">
+        <h2>Project aktif</h2>
+        {% include "projects/project_rows.html" with projects=active_projects empty_message="Belum ada project aktif." %}
+        <div class="actions">
+          <a class="button" href="{% url 'project_list' %}">Lihat daftar project</a>
+          <a class="button" href="{% url 'project_archive' %}">Arsip</a>
+        </div>
+      </section>
+    </div>
+    <div class="home-column">
+      <section class="panel home-attention" id="perhatian" tabindex="-1">
+        <h2>Perlu perhatian</h2>
+        {% include "projects/project_rows.html" with projects=overdue empty_message="Tidak ada project lewat deadline." overdue_label=True %}
+      </section>
+      <section class="panel home-payments">
+        <h2>Rincian belum dibayar</h2>
+        <ul class="entries">
+          {% for item in outstanding %}
+            <li class="row">
+              <div><strong>{{ item.worker__first_name }}</strong><div class="muted">{{ item.project__name }}{% if item.project__archived_at %} · Arsip{% endif %}</div></div>
+              <a class="button" href="{% url 'project_detail' item.project_id %}#penugasan-{{ item.id|unlocalize }}" aria-label="Rp{{ item.fee|intcomma }}, {{ item.worker__first_name }}, {{ item.project__name }}">Rp{{ item.fee|intcomma }}</a>
+            </li>
+          {% empty %}
+            <li>Tidak ada fee yang belum dibayar.</li>
+          {% endfor %}
+        </ul>
+        <a class="button" href="{% url 'report' %}?payment=unpaid">Rincian termasuk arsip</a>
+      </section>
+      <section class="panel">
+        <h2>Penugasan aktif per pekerja</h2>
+        <ul class="entries">
+          {% for item in workload %}
+            <li class="row">
+              <a href="{% url 'worker_profile' item.worker_id %}">{{ item.worker__first_name }}</a>
+              <span>{{ item.project_count }} project</span>
+            </li>
+          {% empty %}
+            <li>Belum ada penugasan aktif.</li>
+          {% endfor %}
+        </ul>
+        <a class="button" href="{% url 'workers' %}">Lihat pekerja</a>
+      </section>
+    </div>
+  </div>
+{% else %}
+  <div class="home-grid home-worker">
+    <section class="panel home-schedule">
+      <h2>Jadwal saya</h2>
+      {% include "projects/agenda_rows.html" with agenda=activities empty_message="Belum ada kegiatan terjadwal." %}
+      <a class="button" href="{% url 'production_calendar' %}?mode=agenda">Buka kalender</a>
+    </section>
+    <section class="panel">
+      <h2>Project aktif saya</h2>
+      {% include "projects/project_rows.html" with projects=active_projects empty_message="Belum ada project aktif untuk akun ini." %}
+      <a class="button" href="{% url 'project_list' %}">Lihat daftar project</a>
+    </section>
+    {% if overdue %}
+      <section class="panel home-attention">
+        <h2>Perlu perhatian</h2>
+        {% include "projects/project_rows.html" with projects=overdue overdue_label=True %}
+      </section>
+    {% endif %}
+    <section class="panel home-schedule">
+      <h2>Deadline terdekat</h2>
+      {% include "projects/agenda_rows.html" with agenda=deadlines empty_message="Tidak ada deadline mendatang." %}
+    </section>
+    <section class="panel home-payments">
+      <h2>Fee saya</h2>
+      <p class="home-meta">Semua penugasan saya · Termasuk arsip</p>
+      <dl class="home-fees">
+        <div class="home-unpaid"><dt>Belum dibayar</dt><dd>{% include "accounts/home_count.html" with value=fee.unpaid prefix="Rp" %}</dd></div>
+        <div><dt>Sudah dibayar</dt><dd>{% include "accounts/home_count.html" with value=fee.paid prefix="Rp" %}</dd></div>
+        <div><dt>Total fee</dt><dd>{% include "accounts/home_count.html" with value=fee.total prefix="Rp" %}</dd></div>
+      </dl>
+      <a class="button" href="{% url 'worker_history' %}">Buka riwayat</a>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}

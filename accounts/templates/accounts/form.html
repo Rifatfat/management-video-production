@@ -1,0 +1,35 @@
+{% extends "accounts/workers_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block content %}
+{% if worker %}
+  <a class="back" href="{% url 'worker_profile' worker.pk %}">← Profil pekerja</a>
+{% elif back_url %}
+  <a class="back" href="{% url back_url %}">← Pekerja</a>
+{% endif %}
+<section class="panel">
+  <h1>{{ title }}</h1>
+  {% if worker %}<p>{{ worker.first_name }} · {{ worker.email }}</p>{% endif %}
+  {% if description %}<p>{{ description }}</p>{% endif %}
+  {% if running_projects %}
+    <div class="notice account-warning">
+      <strong>Pekerja masih ditugaskan pada project berjalan.</strong>
+      <ul>
+        {% for project in running_projects %}
+          <li><a href="{% url 'project_detail' project.id %}">{{ project.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% include "accounts/form_errors.html" %}
+    {{ form.as_div }}
+    <div class="actions">
+      {% if worker %}<a class="button" href="{% url 'worker_profile' worker.pk %}">Batal</a>{% endif %}
+      <button type="submit" class="{% if danger %}account-danger{% else %}primary{% endif %}">{{ submit }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+

@@ -1,0 +1,15 @@
+{% extends "accounts/workers_base.html" %}
+{% block title %}Periksa kembali akun{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Periksa kembali akun</h1>
+  <p role="alert">{{ error }}</p>
+  {% if worker %}
+    <a class="button primary" href="{% url 'worker_profile' worker.pk %}">Muat ulang profil</a>
+  {% else %}
+    <a class="button primary" href="{% url 'workers' %}">Kembali ke Pekerja</a>
+  {% endif %}
+</section>
+{% endblock %}
+

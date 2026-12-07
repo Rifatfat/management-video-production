@@ -1,0 +1,20 @@
+{% extends "accounts/studio.html" %}
+{% load static %}
+{% block title %}Akun{% endblock %}
+{% block studio_assets %}<link rel="stylesheet" href="{% static 'accounts/account.css' %}">{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block navigation %}{% include "accounts/studio_nav.html" with account_area=True %}{% endblock %}
+{% block content %}
+<div class="studio-heading"><h1>Akun</h1></div>
+<section class="panel">
+  <h2>{{ user.first_name }}</h2>
+  <dl class="account-fields">
+    <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+    <div><dt>Peran</dt><dd>{{ user.get_role_display }}</dd></div>
+  </dl>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Keluar</button>
+  </form>
+</section>
+{% endblock %}
