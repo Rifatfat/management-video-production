@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% block title %}Akses ditolak{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Akses ditolak</h1>
+  <p>Halaman ini memerlukan akses admin.</p>
+  <a class="button primary" href="{% url 'home' %}">Kembali ke Beranda</a>
+</section>
+{% endblock %}
+
