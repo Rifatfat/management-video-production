@@ -1,5 +1,7 @@
 import logging
 
+from django.conf import settings
+
 from django.db import DatabaseError, connection, transaction
 from django.db.models import Exists, OuterRef, Prefetch
 from django.http import HttpResponse
@@ -62,6 +64,10 @@ def report_data(filters):
 
 
 def pdf_bytes(context):
+    if settings.ON_VERCEL:
+        from .portable_pdf import render_pdf
+        return render_pdf(context)
+
     from weasyprint import HTML
 
     def deny_external(_url, **_kwargs):

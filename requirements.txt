@@ -4,3 +4,4 @@ tzdata==2026.2
 weasyprint==70.0
 
 cryptography==51.0.1
+reportlab==5.1.3
