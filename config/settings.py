@@ -4,6 +4,11 @@ from pathlib import Path
 LOCAL = os.environ.get("DJANGO_LOCAL") == "1"
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+ON_VERCEL = os.environ.get("VERCEL") == "1"
+if ON_VERCEL:
+    for key in ("VERCEL_URL", "VERCEL_BRANCH_URL"):
+        if os.environ.get(key):
+            ALLOWED_HOSTS.append(os.environ[key])
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -47,6 +52,15 @@ DATABASES = {"default": {
     "HOST": os.environ.get("PGHOST", "127.0.0.1"),
     "PORT": os.environ.get("PGPORT", "55432"),
 }}
+if ON_VERCEL or os.environ.get("PGSSLMODE"):
+    DATABASES["default"].update(
+        OPTIONS={
+            "sslmode": os.environ.get("PGSSLMODE", "require"),
+            "connect_timeout": 8,
+            "prepare_threshold": None,
+        },
+        DISABLE_SERVER_SIDE_CURSORS=True,
+    )
 
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
@@ -66,13 +80,13 @@ SECURE_SSL_REDIRECT = not LOCAL
 SECURE_HSTS_SECONDS = 0 if LOCAL else int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = not LOCAL and os.environ.get("DJANGO_HSTS_SUBDOMAINS") == "1"
 SECURE_HSTS_PRELOAD = SECURE_HSTS_INCLUDE_SUBDOMAINS and os.environ.get("DJANGO_HSTS_PRELOAD") == "1"
-if not LOCAL and os.environ.get("DJANGO_TRUST_HTTPS_PROXY") == "1":
+if not LOCAL and (ON_VERCEL or os.environ.get("DJANGO_TRUST_HTTPS_PROXY") == "1"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 LANGUAGE_CODE = "id"
 TIME_ZONE = "Asia/Jakarta"
 USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [Path(__file__).resolve().parent.parent / "design" / "calendar-assets"]
-STATIC_ROOT = os.environ.get("DJANGO_STATIC_ROOT")
+STATIC_ROOT = os.environ.get("DJANGO_STATIC_ROOT", str(Path(__file__).resolve().parent.parent / "staticfiles"))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

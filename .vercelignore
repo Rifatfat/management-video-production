@@ -1,0 +1,12 @@
+.venv/
+.env*
+*.mvpbak
+__pycache__/
+*.pyc
+.codex-attachments/
+.playwright-cli/
+.vscode/
+docs/
+output/
+staticfiles/
+AGENTS.md
