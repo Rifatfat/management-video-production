@@ -1,6 +1,13 @@
 # Handoff project
 
-Terakhir diperbarui: 19 Desember 2026.
+Terakhir diperbarui: 20 Desember 2026.
+
+## Staging Vercel dan Supabase
+
+- Branch staging, kode aplikasi 7cd8039. Deploy manual Vercel Preview dengan proteksi akun Vercel. Main tidak berubah. Build pertama berlabel production gagal karena secret hanya tersedia di Preview. Tidak ada rilis produksi yang berhasil.
+- Supabase Singapura, PostgreSQL 17.12. Migrasi 20/20 pada skema privat mvp, termasuk projects.0004. Gunakan role pemilik untuk migrasi lewat port 5432 dan role aplikasi terbatas lewat pooler 6543 dengan TLS. Anon dan authenticated tidak mendapat USAGE skema. Akses otomatis sementara untuk tes Vercel sudah dicabut.
+- AC30 lewat HTTP di Preview. Login admin dan pekerja, buat project, penugasan, tinjau dan simpan jadwal, pembayaran, arsip, rekap, PDF dan backup lulus. Pekerja menerima 403 untuk PDF dan backup. PDF semula 503, sekarang memakai ReportLab di Vercel dan WeasyPrint di luar Vercel. Hasil unduhan menampilkan total Rp1.250.000 dibayar penuh dan sisa Rp0. Uji Docker dengan jalur PDF Vercel lulus 49/49 dalam 58,268 detik.
+- Backup staging dipulihkan di PostgreSQL Docker kosong. Ketujuh tabel cocok persis (12 baris). Data simulasi telah dibersihkan. Satu admin tersisa dan wajib mengganti password. Verifikasi visual browser, uji beban serta keputusan produksi masih terbuka. Database lokal pengguna tidak diubah.
 
 ## Backup lokal khusus admin
 
