@@ -25,6 +25,7 @@ urlpatterns = [
     path("keluar/", LogoutView.as_view(), name="logout"),
     path("ganti-password/", views.change_password, name="change_password"),
     path("akun/", views.account, name="account"),
+    path("akun/backup/", views.backup, name="backup"),
     path("pekerja/", views.workers, name="workers"),
     path("pekerja/buat/", views.create_worker, name="create_worker"),
     path("pekerja/<int:pk>/", views.worker_profile, name="worker_profile"),

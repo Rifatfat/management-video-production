@@ -25,6 +25,7 @@
   {% endif %}
   <form method="post">
     {% csrf_token %}
+    <input type="hidden" name="review_token" value="{{ review_token }}">
     {{ form.as_div }}
     <div class="actions">
       <button type="submit" name="step" value="edit">Kembali ke isian</button>

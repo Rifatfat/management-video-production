@@ -138,6 +138,8 @@ Keputusan bisnis di atas adalah baseline. Rincian berikut bukan alasan mengulang
 
 ## 12. Perubahan scope
 
+19 Desember 2026. Pengguna menyetujui perbaikan enam temuan alur dan lima perlindungan database. Pembacaan Beranda, detail project dan pratinjau WhatsApp memakai snapshot konsisten. Bentrok baru saat simpan membutuhkan tinjauan ulang dan tetap bisa dikonfirmasi. Tahun input jadwal dan tanggal project dibatasi 0002–9998 sesuai Kalender. Database menjaga warna, tanggal bayar WIB, peran penugasan/pencatat, dan kesesuaian project kegiatan dalam audit.
+
 Kebutuhan baru ditulis dengan alasan, dampak pada alur/data/desain, serta keputusan pengguna. Jangan memasukkan ide baru ke MVP secara diam-diam. Perbarui PRD, acceptance criteria, dan handoff bersama-sama bila keputusan berubah.
 
 Riwayat: 2026-11-14 — v1.0 disusun dari wawancara dan arahan pengguna lanjut ke desain; default implementasi yang belum direview diberi label terpisah.
@@ -145,3 +147,6 @@ Riwayat: 2026-11-14 — v1.0 disusun dari wawancara dan arahan pengguna lanjut k
 30 November 2026. Pengguna menyetujui aturan bahwa tanggal pembayaran aktual tidak boleh melewati hari operasional WIB.
 
 Klarifikasi pengguna pada revisi Beranda dan Kalender: angka, jadwal, dan kru pada aplikasi produksi harus berasal dari data tersimpan yang sebenarnya. Screenshot menjadi acuan tata letak.
+
+## 13. Backup lokal
+Pengguna meminta admin bisa mengunduh data usaha ke laptop untuk pemulihan dan perpindahan database. Pekerja tidak mendapat akses. Default implementasi untuk ditinjau adalah file terenkripsi dari menu Akun, verifikasi ulang password admin, serta pemulihan lewat perintah Django ke PostgreSQL kosong dengan skema yang sama. Tautan Drive ikut tersimpan, isi folder tidak.

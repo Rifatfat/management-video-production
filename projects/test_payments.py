@@ -222,6 +222,52 @@ class PaymentAcceptanceTests(TransactionTestCase):
         self.assertEqual(self.mutate("hapus-pekerja", self.budi_assignment).status_code, 409)
         self.assertContains(self.admin.get(reverse("project_list")), self.project.name)
 
+    def read_during_archive_and_payment(self, route):
+        reader, _ = self.session("Admin2", User.Role.ADMIN)
+        changed = False
+
+        def archive_and_pay():
+            try:
+                self.assertEqual(self.mutate("arsipkan", confirm_archive="on").status_code, 302)
+                self.assertEqual(self.pay(self.budi_assignment).status_code, 302)
+            finally:
+                connections.close_all()
+
+        def after_project_query(execute, sql, params, many, context):
+            nonlocal changed
+            result = execute(sql, params, many, context)
+            if not changed and 'FROM "projects_project"' in sql:
+                changed = True
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    pool.submit(archive_and_pay).result(timeout=10)
+            return result
+
+        filters = {"archive": "active", "worker": self.budi.pk}
+        with connection.execute_wrapper(after_project_query):
+            response = reader.get(reverse(route), filters)
+        self.assertTrue(changed)
+        self.assertEqual(response.status_code, 200)
+        refreshed = reader.get(reverse("report"), filters)
+        self.assertEqual(refreshed.context["rows"], [])
+        archived = reader.get(reverse("report"), {**filters, "archive": "archived"})
+        self.assertEqual(archived.context["fee"], {"total": 1500000, "paid": 1500000, "unpaid": 0})
+        return response
+
+    def test_report_snapshot_during_archive_and_payment(self):
+        response = self.read_during_archive_and_payment("report")
+        self.assertEqual(response.context["fee"], {"total": 1500000, "paid": 0, "unpaid": 1500000})
+        self.assertContains(response, self.project.name)
+        self.assertContains(response, "Belum dibayar")
+
+    def test_pdf_snapshot_during_archive_and_payment(self):
+        response = self.read_during_archive_and_payment("report_pdf")
+        pdf = PdfReader(BytesIO(response.content))
+        text = " ".join(pdf.pages[0].extract_text().split())
+        for value in ("Project aktif", self.project.name, "Sudah dibayar Rp0",
+                      "Belum dibayar Rp1.500.000", "Videografer"):
+            self.assertIn(value, text)
+        self.assertNotIn("5 Des 2025", text)
+
     def test_ac03_ac24_ac25_ac26_filtered_pdf_and_inactive_worker(self):
         self.assertRedirects(self.pay(self.budi_assignment), self.detail)
         self.assertRedirects(self.mutate("arsipkan", confirm_archive="on"), self.detail)

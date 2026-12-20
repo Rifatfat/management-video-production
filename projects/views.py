@@ -3,6 +3,7 @@ import json
 from uuid import uuid4
 
 from django.contrib import messages
+from django.core import signing
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Count, Q, Sum
@@ -16,13 +17,14 @@ from django.views.decorators.http import require_http_methods, require_safe
 from accounts.forms import VersionedActionForm
 from accounts.models import User
 from accounts.views import business_admin
+from accounts.snapshots import consistent_read
 
 from .forms import (
     ArchiveForm, AssignForm, CorrectionForm, CreateProjectForm, EditProjectForm,
     PaymentForm, ProjectAdminFilterForm, ProjectFilterForm, RoleForm, StatusForm, WorkerForm,
 )
 from .models import Activity, Assignment, AssignmentRole, Project, ProjectAudit
-from .schedule import activity_snapshot, activity_when
+from .schedule import activity_snapshot, activity_when, schedule_conflicts
 from .selectors import PAYMENT_FILTERS, PROJECT_DETAIL_FIELDS, project_rows, visible_projects
 
 Action = ProjectAudit.Action
@@ -124,6 +126,7 @@ def worker_history(request):
 
 @require_safe
 @never_cache
+@consistent_read
 def project_detail(request, pk):
     try:
         return render_project_detail(request, pk)
@@ -341,7 +344,7 @@ SCHEDULE_ACTIONS = {Action.SCHEDULE, Action.RESCHEDULE}
 ASSIGNMENT_ACTIONS = {Action.ROLE, Action.REASSIGN, Action.REMOVE, *PAYMENT_ACTIONS}
 
 
-def save_change(actor, operation, pk, assignment_id, data, *, activity_id=None):
+def save_change(actor, operation, pk, assignment_id, data, *, activity_id=None, review_token=""):
     request_id = data.pop("request_id")
     digest = request_identity(operation, pk, activity_id if activity_id is not None else assignment_id, data)
     scheduling = operation in SCHEDULE_ACTIONS
@@ -378,6 +381,7 @@ def save_change(actor, operation, pk, assignment_id, data, *, activity_id=None):
                 elif operation in ARCHIVE_ACTIONS:
                     changes = change_archive(project, operation, data)
                 elif scheduling:
+                    lock_project_workers(project)
                     activity = (
                         Activity(project=project) if operation == Action.SCHEDULE else
                         get_object_or_404(project.activities.select_for_update(), pk=activity_id)
@@ -385,6 +389,23 @@ def save_change(actor, operation, pk, assignment_id, data, *, activity_id=None):
                     before = activity_snapshot(activity) if activity.pk else None
                     for field, value in data.items():
                         setattr(activity, field, value)
+                    conflicts = schedule_conflicts(activity)
+                    if conflicts:
+                        expected = {
+                            "data": activity_snapshot(activity),
+                            "conflicts": [
+                                activity_snapshot(item["event"]) | {"id": item["event"].pk}
+                                for item in conflicts
+                            ],
+                        }
+                        try:
+                            reviewed = signing.loads(review_token, salt="schedule-review", max_age=3600)
+                        except signing.BadSignature:
+                            reviewed = None
+                        if reviewed != expected:
+                            raise ProjectConflict(
+                                "Ada bentrok jadwal yang perlu diperiksa. Buka ulang formulir dan tinjau jadwal."
+                            )
                     activity.save()
                     changes = {"before": before, "after": activity_snapshot(activity)}
                 else:

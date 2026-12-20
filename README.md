@@ -4,6 +4,8 @@ Aplikasi internal untuk penugasan project video, kalender kegiatan, catatan pemb
 
 ## Dokumen project
 
+- [Backup lokal dan pemulihan ke PostgreSQL kosong](docs/BACKUP_LOKAL.md)
+
 - [PRD v1.0](docs/PRD.md): kebutuhan, scope, aturan bisnis, dan keputusan tersisa.
 - [Aturan kerja](AGENTS.md): panduan sesi desain/development agar tetap konsisten dan sederhana.
 - [Brief desain](docs/DESIGN_BRIEF.md): layar dan flow yang perlu dibuat.

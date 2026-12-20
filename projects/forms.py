@@ -44,6 +44,8 @@ class ActivityForm(VersionedActionForm):
         finish = data.get("ends_at")
         if start is None or end is None:
             return data
+        if not 2 <= start.year <= 9998 or not 2 <= end.year <= 9998:
+            raise forms.ValidationError("Gunakan tahun antara 0002 dan 9998.")
         if end < start:
             self.add_error("ends_on", "Tanggal akhir tidak boleh sebelum tanggal mulai.")
         if begin is None and finish is not None:
@@ -84,6 +86,9 @@ class ProjectFields(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        for field in ("received_on", "starts_on", "deadline"):
+            if data.get(field) and not 2 <= data[field].year <= 9998:
+                self.add_error(field, "Gunakan tahun antara 0002 dan 9998.")
         if data.get("starts_on") and data.get("deadline") and data["starts_on"] > data["deadline"]:
             self.add_error("deadline", "Deadline tidak boleh sebelum tanggal mulai.")
         return data

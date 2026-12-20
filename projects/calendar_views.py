@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from uuid import uuid4
 
 from django import forms
+from django.core import signing
 from django.db import DatabaseError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,6 +15,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from accounts.models import User
 from accounts.views import business_admin
+from accounts.snapshots import consistent_read
 
 from .forms import ActivityForm
 from .models import Activity, Project, ProjectAudit
@@ -127,16 +129,24 @@ def activity_form(request, pk, activity_id=None):
             candidate = Activity(pk=activity_id, project=project, **form.activity_data())
             for field in form.fields.values():
                 field.widget = forms.HiddenInput()
+            conflicts = schedule_conflicts(candidate)
+            token = signing.dumps({
+                "data": activity_snapshot(candidate),
+                "conflicts": [activity_snapshot(item["event"]) | {"id": item["event"].pk} for item in conflicts],
+            }, salt="schedule-review")
             return render(request, "projects/activity_review.html", {
                 **context, "candidate": candidate, "when": activity_when(activity_snapshot(candidate)),
                 "previous": activity_when(activity_snapshot(existing)) if existing else "",
-                "conflicts": schedule_conflicts(candidate),
+                "conflicts": conflicts, "review_token": token,
             })
         if step == "save":
             data = {"request_id": form.cleaned_data["request_id"], "version": form.cleaned_data["version"],
                     **form.activity_data()}
             try:
-                result = save_change(request.user, operation, pk, None, data, activity_id=activity_id)
+                result = save_change(
+                    request.user, operation, pk, None, data, activity_id=activity_id,
+                    review_token=request.POST.get("review_token", ""),
+                )
             except ProjectConflict as error:
                 return render(request, "projects/conflict.html", {
                     "error": str(error), "back": back,
@@ -172,6 +182,7 @@ def activity_detail(request, activity_id):
 @require_safe
 @never_cache
 @business_admin
+@consistent_read
 def activity_whatsapp(request, activity_id, assignment_id):
     activity = visible_activity(request.user, activity_id)
     member = get_object_or_404(activity.project.assignments.select_related(

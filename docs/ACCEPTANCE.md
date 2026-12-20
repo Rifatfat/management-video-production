@@ -45,8 +45,15 @@ Status implementasi: **AC01–26 diverifikasi di PostgreSQL 17 dengan sesi terpi
 
 ## Kesiapan rilis
 
+- Uji regresi review relasi: Beranda admin/pekerja, detail project dan WhatsApp konsisten ketika admin kedua menyimpan perubahan. Agenda berjam diurutkan setelah konversi ke WIB. Tahun di luar 0002–9998 ditolak.
+- Bentrok baru sesudah tinjauan ditolak saat simpan dengan arahan tinjau ulang. Tinjauan terbaru memungkinkan penyimpanan yang dikonfirmasi. Request ulang mempertahankan satu kegiatan.
+- Penulisan PostgreSQL langsung menolak tanggal bayar masa depan WIB, akun admin sebagai pekerja, akun pekerja sebagai pencatat, warna tidak valid, serta audit dengan kegiatan milik project lain. Perubahan parent dan peran yang merusak relasi juga ditolak.
+
 - AC27: Alur utama berfungsi pada lebar HP dan desktop; tidak ada tombol kritis terpotong, status warna tanpa label, atau form tanpa pesan error.
 - AC28: Tes akses, integritas, serta concurrency dijalankan pada backend/database yang benar, bukan hanya mock UI.
 - AC29: HTTPS, konfigurasi secret, akun admin awal, backup dan satu uji pemulihan diverifikasi sebelum produksi.
 - AC30: Smoke test setelah deploy mencakup login kedua peran, buat project, jadwal, catat pembayaran, arsip, dan PDF. Catat lingkungan, tanggal, hasil aktual, serta masalah tersisa.
 - AC31: Beranda dan Kalender pada database produksi baru menunjukkan data kosong dan jumlah nol yang dihitung. Setelah admin menyimpan project, penugasan, jadwal, dan pembayaran, data muncul sesuai hak akses setelah refresh serta pada sesi admin lain. Tanggal operasional berasal dari zona yang berlaku. Tidak ada angka, persentase, kru, tanggal demo, atau agenda dari fixture pada produksi. Kegagalan membaca data tampil sebagai error.
+
+- AC32: Hanya admin aktif dengan password yang benar dapat mengunduh backup terenkripsi. Tolak frasa sandi yang sama dengan password akun, kurang dari 16 karakter atau tidak cocok. Jangan sertakan sesi.
+- AC33: Uji pemulihan seluruh tabel bisnis ke database kosong termasuk riwayat, login, nominal dan ID baru. Tolak file rusak, frasa salah atau tujuan berisi data. Kegagalan harus membatalkan seluruh impor.

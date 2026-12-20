@@ -1,0 +1,18 @@
+{% extends "accounts/studio.html" %}
+{% block title %}Backup lokal{% endblock %}
+{% block studio_layout %}studio-form{% endblock %}
+{% block navigation %}{% include "accounts/studio_nav.html" with account_area=True %}{% endblock %}
+{% block content %}
+<a href="{% url 'account' %}">← Akun</a>
+<section class="panel">
+  <h1>Backup lokal</h1>
+  <p>Unduh akun, project, penugasan, fee, pembayaran, jadwal, dan riwayat perubahan. File Drive tetap di Google Drive. Hanya tautannya yang disimpan.</p>
+  <p>Gunakan frasa sandi unik minimal 16 karakter. Simpan terpisah dari file. <strong>Jika frasa hilang, file tidak bisa dipulihkan.</strong></p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Unduh backup terenkripsi</button>
+  </form>
+  <p>Simpan file .mvpbak di tempat aman. Pemulihan dilakukan melalui Django ke database kosong.</p>
+</section>
+{% endblock %}

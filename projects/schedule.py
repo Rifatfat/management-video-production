@@ -82,7 +82,8 @@ def schedule_entries(projects, first, last, *, upcoming=False):
     } for project in deadlines]
     return sorted(entries, key=lambda row: (
         row["date"], bool(row.get("deadline")),
-        row["event"].starts_at.isoformat() if row.get("event") and row["event"].starts_at else "",
+        time_interval(row["event"])[0].astimezone(timezone.get_default_timezone()).isoformat()
+        if row.get("event") and row["event"].starts_at else "",
         row["title"].casefold(),
     ))
 

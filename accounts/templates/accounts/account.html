@@ -12,6 +12,9 @@
     <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
     <div><dt>Peran</dt><dd>{{ user.get_role_display }}</dd></div>
   </dl>
+  {% if user.role == 'admin' %}
+    <p><a class="button" href="{% url 'backup' %}">Backup lokal</a></p>
+  {% endif %}
   <form method="post" action="{% url 'logout' %}">
     {% csrf_token %}
     <button type="submit">Keluar</button>

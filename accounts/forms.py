@@ -78,3 +78,29 @@ class UpdateWorkerForm(VersionedActionForm):
         label="Saya sudah memeriksa project yang masih berjalan.", required=False,
     )
 
+
+
+class BackupForm(forms.Form):
+    password = forms.CharField(
+        label="Password akun admin", strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+    secret = forms.CharField(
+        label="Frasa sandi backup", min_length=16, max_length=256, strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+    confirm = forms.CharField(
+        label="Ulangi frasa sandi backup", strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+
+    def clean(self):
+        data = super().clean()
+        if "secret" in data:
+            if len(data["secret"].strip()) < 16:
+                self.add_error("secret", "Gunakan minimal 16 karakter selain spasi di tepi.")
+            elif data["secret"] == data.get("password"):
+                self.add_error("secret", "Gunakan frasa yang berbeda dari password akun.")
+            elif data["secret"] != data.get("confirm"):
+                self.add_error("confirm", "Frasa sandi belum sama.")
+        return data

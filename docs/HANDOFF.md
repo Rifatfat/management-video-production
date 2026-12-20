@@ -1,6 +1,23 @@
 # Handoff project
 
-Terakhir diperbarui: 30 November 2026.
+Terakhir diperbarui: 19 Desember 2026.
+
+## Backup lokal khusus admin
+
+- Tersedia di Akun → Backup lokal. Lihat [panduan pemulihan](BACKUP_LOKAL.md), AC32–33, accounts/backup.py, accounts/management/commands/restore_backup.py serta accounts/test_backup.py. Jalankan migrate pada database baru sebelum restore. Gunakan requirements.txt terbaru.
+- Docker PostgreSQL 17.12 terisolasi, Django 5.2.19 dan cryptography 50.0.0 lulus 49/49 dalam 54,763 detik. Lima tes baru mencakup akses dan CSRF, kredensial, kerusakan file, pemulihan setelah flush di database uji, serta rollback. Ketujuh tabel cocok, sesi lama tidak ikut, login dan Rekap berhasil, ID project baru melanjutkan urutan. Windows dengan cryptography 51.0.1 sesuai pin lulus manage.py check dan uji enkripsi/dekripsi data simulasi.
+- Belum mengunduh data asli, menjalankan migrasi pengguna, menguji browser atau staging, memperbarui GitHub maupun deploy. Berikutnya periksa data lama sebelum migrasi 0004 dan uji unduhan serta pemulihan di staging dengan versi dependensi sesuai pin.
+
+## QA database sebelum deployment
+
+- Pengujian PostgreSQL 17.12 di Docker lulus 31/31. Backup logis berhasil dipulihkan ke database baru dan checksum data cocok. Login, izin pekerja, Kalender, Rekap, dan PDF hasil pemulihan lulus. Simulasi konflik restore membuktikan rollback.
+- Perbaikan lokal di `projects/reports.py` memakai satu snapshot PostgreSQL per laporan. Dua tes baru di `projects/test_payments.py` gagal sebelum perbaikan dan lulus sesudahnya. Suite Docker lulus 33/33. Lihat [laporan QA database](QA_DATABASE_PRA_DEPLOY.md).
+- [Review alur dan relasi](QA_ALUR_RELASI.md) ditindaklanjuti. Enam bug dan lima perlindungan database diperbaiki lokal. Suite lulus 44/44 dalam 54,723 detik, termasuk 24 kombinasi filter dan sebelas tes baru. Dua uji tambahan migrasi serta perubahan relasi parent lulus. Migrasi 0004 masih perlu diterapkan pada database pengguna setelah pemeriksaan data lama. GitHub belum diperbarui. Berikutnya bahas fitur backup lokal khusus admin dan verifikasi staging.
+
+## Server uji manual 7 Desember 2026
+
+- Versi baseline ACC dijalankan di `http://127.0.0.1:8770/masuk/` dengan database demo PostgreSQL lokal `video_production`. Server uji memakai data demo yang sama saat dibuka dari port lain.
+- Pemeriksaan Django dan status migrasi lulus. Halaman Masuk, login admin demo, Beranda, Project, Kalender, dan unduhan PDF lulus pemeriksaan HTTP lokal. Pengujian manual pengguna masih berlangsung.
 
 ## Walkthrough produk lokal
 

@@ -1,6 +1,6 @@
 import logging
 
-from django.db import DatabaseError
+from django.db import DatabaseError, connection, transaction
 from django.db.models import Exists, OuterRef, Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -80,10 +80,14 @@ def report(request, pdf=None):
     form = ReportFilterForm(request.GET)
     context = {"form": form, "query": request.GET.urlencode()}
     try:
-        if not form.is_valid():
-            return render(request, "projects/report.html", context, status=400)
-        filters = form.cleaned_data
-        context.update(report_data(filters), filters=filters, generated_at=timezone.localtime())
+        # Keep worker selection, projects, assignments and roles on one PostgreSQL snapshot.
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            if not form.is_valid():
+                return render(request, "projects/report.html", context, status=400)
+            filters = form.cleaned_data
+            context.update(report_data(filters), filters=filters, generated_at=timezone.localtime())
         context["scope"] = {
             "archive": dict(form.fields["archive"].choices)[filters["archive"]],
             "payment": dict(form.fields["payment"].choices)[filters["payment"]],

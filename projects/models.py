@@ -38,6 +38,10 @@ class Project(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(
+                condition=models.Q(calendar_color__in=["biru", "hijau", "amber", "ungu"]),
+                name="project_color_valid",
+            ),
+            models.CheckConstraint(
                 condition=models.Q(status__in=["belum-mulai", "berjalan", "ditunda", "selesai"]),
                 name="project_status_valid",
             ),

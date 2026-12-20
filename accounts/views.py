@@ -3,6 +3,9 @@ from secrets import token_urlsafe
 from uuid import uuid4
 
 from django.contrib import messages
+from django.contrib.auth.hashers import check_password
+from django.http import HttpResponse
+from django.utils import timezone
 from django.contrib.auth import update_session_auth_hash
 from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError, IntegrityError, transaction
@@ -13,8 +16,10 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from projects.selectors import home_data, project_rows, running_projects_for, visible_projects
 
-from .forms import ChangeTemporaryPasswordForm, CreateWorkerForm, UpdateWorkerForm
+from .backup import BackupError, export_backup
+from .forms import BackupForm, ChangeTemporaryPasswordForm, CreateWorkerForm, UpdateWorkerForm
 from .models import AccountAudit, User
+from .snapshots import consistent_read
 
 WORKER_ACCOUNTS = User.objects.filter(role=User.Role.WORKER)
 STALE = "Data akun sudah berubah. Buka kembali profil pekerja untuk melanjutkan."
@@ -32,6 +37,7 @@ def business_admin(view):
 
 @require_safe
 @never_cache
+@consistent_read
 def home(request):
     try:
         context = home_data(request.user)
@@ -246,3 +252,28 @@ def change_password(request):
         form = ChangeTemporaryPasswordForm(request.user)
     return render(request, "accounts/change_password.html", {"form": form}, status=400 if form.is_bound else 200)
 
+
+
+@sensitive_post_parameters()
+@never_cache
+@require_http_methods(["GET", "POST"])
+@business_admin
+@sensitive_variables()
+def backup(request):
+    form = BackupForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        if not check_password(form.cleaned_data["password"], request.user.password):
+            form.add_error("password", "Password akun tidak sesuai.")
+        else:
+            try:
+                payload = export_backup(request.user, form.cleaned_data["secret"])
+            except BackupError as exc:
+                form.add_error(None, str(exc))
+            except DatabaseError:
+                form.add_error(None, "Data gagal dibaca. Coba lagi nanti.")
+            else:
+                response = HttpResponse(payload, content_type="application/octet-stream")
+                stamp = timezone.localtime().strftime("%Y%m%d-%H%M%S")
+                response["Content-Disposition"] = f'attachment; filename="produksi-{stamp}.mvpbak"'
+                return response
+    return render(request, "accounts/backup.html", {"form": form})
