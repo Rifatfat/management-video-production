@@ -87,5 +87,6 @@
       {% if query %}<a class="button" href="{% url 'report' %}">Hapus filter</a>{% endif %}
     {% endif %}
   </section>
+  {% include "projects/pagination.html" %}
 {% endif %}
 {% endblock %}

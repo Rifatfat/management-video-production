@@ -36,7 +36,7 @@
     <section class="project-results">
       <div class="project-results-heading">
         <h2>{% if archived %}Arsip project{% else %}Project aktif{% endif %}</h2>
-        <p class="muted">{{ projects|length }} project{% if filtered_assignments or form.cleaned_data.q or form.cleaned_data.status or form.cleaned_data.month %} sesuai filter{% endif %}</p>
+        <p class="muted">{{ project_count }} project{% if filtered_assignments or form.cleaned_data.q or form.cleaned_data.status or form.cleaned_data.month %} sesuai filter{% endif %}</p>
       </div>
       {% if fee %}
         {% if filtered_assignments %}<p class="muted">Fee hanya dari penugasan yang cocok dengan filter.</p>{% endif %}
@@ -63,6 +63,7 @@
           </li>
         {% endfor %}
       </ul>
+      {% include "projects/pagination.html" %}
     </section>
   {% endif %}
 {% endif %}

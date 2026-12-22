@@ -130,28 +130,51 @@ document.querySelectorAll(".studio-goo-nav").forEach(nav => {
     if (!target || target.parentElement !== nav || !active || target === active ||
         target.target || target.hasAttribute("download") || target.origin !== location.origin) return;
 
-    event.preventDefault();
-    const bounds = nav.getBoundingClientRect();
-    const start = active.getBoundingClientRect();
-    const end = target.getBoundingClientRect();
-    const transform = box => `translate(${box.left - bounds.left - nav.clientLeft}px, ${box.top - bounds.top - nav.clientTop}px) scale(${box.width / start.width}, ${box.height / start.height})`;
+    // Mulai navigasi langsung. Kapsul dilanjutkan di halaman tujuan.
+    try {
+      sessionStorage.setItem("mobileGooStart", JSON.stringify({
+        href: target.href, left: active.offsetLeft, top: active.offsetTop,
+        width: active.offsetWidth, height: active.offsetHeight
+      }));
+    } catch {}
+    return;
+
+  });
+});
+
+try {
+  const saved = JSON.parse(sessionStorage.getItem("mobileGooStart"));
+  sessionStorage.removeItem("mobileGooStart");
+  const nav = document.querySelector(".home-tabs.studio-goo-nav");
+  const active = nav?.querySelector('a[aria-current="page"]');
+  if (saved?.href === location.href && nav && active && !reduceStudioMotion.matches) {
     const layer = document.createElement("div");
     layer.className = "studio-goo-layer";
     layer.setAttribute("aria-hidden", "true");
     nav.prepend(layer);
     nav.classList.add("studio-goo-moving");
-
-    const movements = [55, 0].map(delay => {
+    const animations = [55, 0].map(delay => {
       const shape = document.createElement("span");
       shape.className = "studio-goo-shape";
-      shape.style.width = `${start.width}px`;
-      shape.style.height = `${start.height}px`;
+      shape.style.width = saved.width + "px";
+      shape.style.height = saved.height + "px";
       layer.append(shape);
-      return shape.animate([{ transform: transform(start) }, { transform: transform(end) }], { ...gooTiming, delay });
+      return shape.animate([
+        {transform: `translate(${saved.left}px, ${saved.top}px)`},
+        {transform: `translate(${active.offsetLeft}px, ${active.offsetTop}px) scale(${active.offsetWidth / saved.width}, ${active.offsetHeight / saved.height})`}
+      ], {...gooTiming, delay});
     });
-    const navigate = () => location.assign(target.href);
-    Promise.all(movements.map(movement => movement.finished)).then(navigate, navigate);
-  });
+    Promise.allSettled(animations.map(a => a.finished)).then(() => {
+      layer.remove();
+      nav.classList.remove("studio-goo-moving");
+    });
+  }
+} catch {}
+
+document.addEventListener("click", event => {
+  const input = event.target.closest('input[type="date"], input[type="month"]');
+  if (!input || input.disabled || input.readOnly || !input.showPicker) return;
+  try { input.showPicker(); } catch {}
 });
 
 window.addEventListener("pageshow", event => {

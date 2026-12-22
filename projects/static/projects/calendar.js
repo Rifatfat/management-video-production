@@ -13,11 +13,32 @@ if (calendarSwitch) {
 }
 
 const monthGrid = document.querySelector(".calendar-grid");
+const agendaSources = new Map([...document.querySelectorAll("li[data-agenda-url]")].map(row => [row.dataset.agendaUrl, row]));
 if (monthGrid) {
   bindDatePreview(monthGrid, document.querySelector("#date-preview"), (date, body) => {
     const agenda = date.closest("[data-preview-cell]").querySelector("template");
     if (agenda) {
-      body.replaceChildren(agenda.content.cloneNode(true));
+      if (agenda.content.querySelector("ul")) {
+        body.replaceChildren(agenda.content.cloneNode(true));
+        return;
+      }
+      const list = document.createElement("ul");
+      list.className = "entries agenda-list";
+      for (const ref of agenda.content.querySelectorAll("[data-agenda-url]")) {
+        const source = agendaSources.get(ref.dataset.agendaUrl);
+        if (!source) continue;
+        const copy = source.cloneNode(true);
+        if (copy.dataset.previewNote) {
+          const note = document.createElement("div");
+          note.className = "date-preview-note";
+          const label = document.createElement("strong");
+          label.textContent = "Catatan";
+          note.append(label, " " + copy.dataset.previewNote);
+          copy.querySelector(".agenda-info").append(note);
+        }
+        list.append(copy);
+      }
+      body.replaceChildren(list);
     } else {
       const empty = document.createElement("p");
       empty.textContent = "Belum ada kegiatan atau deadline.";

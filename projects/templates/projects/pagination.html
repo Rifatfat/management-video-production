@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<nav class="row" aria-label="Halaman daftar">
+  {% if page.has_previous %}<a class="button" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">Sebelumnya</a>{% endif %}
+  <span>Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="button" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">Berikutnya</a>{% endif %}
+</nav>
+{% endif %}

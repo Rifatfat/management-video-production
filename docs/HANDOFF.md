@@ -2,6 +2,14 @@
 
 Terakhir diperbarui: 20 Desember 2026.
 
+## Akses uji pengguna
+
+Dua akun staging baru untuk admin dan pekerja telah diuji dengan sesi web terpisah. Keduanya diarahkan ke penggantian password lalu sesi tes ditutup. Admin awal tetap terpisah. Tautan khusus Preview dibuat dengan TTL tujuh hari. URL biasa tetap meminta login Vercel. Kredensial dan tautan khusus tidak disimpan di repo. Belum ada rilis produksi.
+
+## QA performa sebelum produksi
+
+Lihat [laporan performa](QA_PERFORMA_STAGING.md). Chrome staging mencatat jeda navigasi HP 577–578 ms sebelum permintaan dan waktu load awal 7,26–9,70 detik. Pada simulasi Docker 864/864 respons HTTP 200, tetapi p95 mencapai sekitar 7 detik pada 20 sesi. Prioritas berikutnya meninjau navigasi, render Kalender dan wallpaper bersama pengguna. Data uji sudah dibersihkan, akses tes dicabut. Tidak ada perubahan aplikasi atau rilis produksi. Bukti lokal di output/playwright/staging-perf.
+
 ## Staging Vercel dan Supabase
 
 - Branch staging, kode aplikasi 7cd8039. Deploy manual Vercel Preview dengan proteksi akun Vercel. Main tidak berubah. Build pertama berlabel production gagal karena secret hanya tersedia di Preview. Tidak ada rilis produksi yang berhasil.
@@ -418,3 +426,6 @@ Gelombang 750 ms dari pojok kiri atas sekarang dipakai pada perpindahan layar di
 
 Animasi hitung angka ringkasan di [skrip bersama](../design/navigasi.js) kini berdurasi 750 ms setelah jeda 110 ms. Uji Chrome pada Beranda 390 px mengamati Rp0, tahap hitung sekitar 734 ms sejak perubahan angka pertama, hasil Rp2.000.000, serta nilai yang langsung tampil saat pengurangan gerak aktif.
 
+
+## Optimasi lokal 22 Desember 2026
+Lihat OPTIMASI_PERFORMA.md. WebP lossless identik, klik kotak date/month, Gooey dilanjutkan di tujuan tanpa menunggu, serta render Kalender dikurangi. Suite final 49/49 lulus. Benchmark 432/432 respons HTTP 200, HTML Kalender turun 45,6%, p95 20 sesi turun menjadi 4276 ms. Hasil 1/10 sesi belum konsisten membaik. Kode belum push/deploy. Tampilan divalidasi di Chrome lokal, bukan Preview baru. Tidak ada akses atau perubahan data staging selama sesi ini.

@@ -150,3 +150,4 @@ Klarifikasi pengguna pada revisi Beranda dan Kalender: angka, jadwal, dan kru pa
 
 ## 13. Backup lokal
 Pengguna meminta admin bisa mengunduh data usaha ke laptop untuk pemulihan dan perpindahan database. Pekerja tidak mendapat akses. Default implementasi untuk ditinjau adalah file terenkripsi dari menu Akun, verifikasi ulang password admin, serta pemulihan lewat perintah Django ke PostgreSQL kosong dengan skema yang sama. Tautan Drive ikut tersimpan, isi folder tidak.
+Pengguna meminta optimasi tanpa mengganti tampilan dan Gooey serta klik seluruh kotak tanggal membuka pemilih tanggal bawaan. Tidak ada persetujuan deploy produksi.

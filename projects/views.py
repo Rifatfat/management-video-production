@@ -88,15 +88,21 @@ def render_project_list(request, archived):
                 "assignments__fee", filter=assignment_filters & Q(assignments__paid_on__isnull=False), default=0,
             ),
         )
-        rows = project_rows(projects, "total_fee", "paid_fee")
-        total = sum(row["total_fee"] for row in rows)
-        paid = sum(row["paid_fee"] for row in rows)
+        totals = projects.aggregate(total=Sum("total_fee"), paid=Sum("paid_fee"))
+        total = totals["total"] or 0
+        paid = totals["paid"] or 0
         fee = {"total": total, "paid": paid, "unpaid": total - paid}
+        from .pagination import paginate
+        page, page_query = paginate(request, projects)
+        rows = project_rows(page.object_list, "total_fee", "paid_fee")
     else:
-        rows = project_rows(projects)
+        from .pagination import paginate
+        page, page_query = paginate(request, projects)
+        rows = project_rows(page.object_list)
     return render(request, "projects/list.html", {
         "projects": rows, "form": form, "archived": archived, "fee": fee,
         "filtered_assignments": filtered_assignments,
+        "page": page, "page_query": page_query, "project_count": page.paginator.count,
     })
 
 

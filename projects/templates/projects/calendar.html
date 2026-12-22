@@ -7,7 +7,7 @@
   <script src="{% static 'date-preview.js' %}?v=3" defer></script>
   <script src="{% static 'projects/calendar.js' %}" defer></script>
 {% endblock %}
-{% block content %}
+{% block content %}{% spaceless %}
 <div class="studio-heading">
   <div>
     <p class="muted">{% if user.role == 'admin' %}Semua project{% else %}Project saya{% endif %}</p>
@@ -84,9 +84,7 @@
                 </a>
               {% endfor %}
               {% if items and day.month == first.month %}
-                <template class="date-preview-content">
-                  {% include "projects/agenda_rows.html" with agenda=items show_notes=True %}
-                </template>
+                <template class="date-preview-content">{% if mode == "bulan" %}{% include "projects/agenda_rows.html" with agenda=items show_notes=True %}{% else %}{% for item in items %}<span data-agenda-url="{{ item.url }}"></span>{% endfor %}{% endif %}</template>
               {% endif %}
             </div>
           {% endfor %}
@@ -103,4 +101,4 @@
     {% endif %}
   {% endif %}
 {% endif %}
-{% endblock %}
+{% endspaceless %}{% endblock %}

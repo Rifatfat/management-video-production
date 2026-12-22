@@ -1,4 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@font-face { font-family: Inter; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 500; font-display: swap; src: url('fonts/inter-500.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/inter-600.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/inter-700.woff2') format('woff2'); }
 
 :root {
   color-scheme: dark;
@@ -24,7 +27,7 @@ body {
   min-height: 100vh;
   margin: 0;
   color: var(--text);
-  background: linear-gradient(#0005, #0002), #111 url("silver-wallpaper.png") center / cover fixed;
+  background: linear-gradient(#0005, #0002), #111 url("silver-wallpaper.webp") center / cover fixed;
 }
 .studio-goo-definition { position: absolute; pointer-events: none; }
 @media (min-width: 900px) {

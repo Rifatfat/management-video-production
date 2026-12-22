@@ -116,5 +116,8 @@ def report(request, pdf=None):
         response["Content-Disposition"] = f'{pdf}; filename="rekap-project.pdf"'
         return response
 
+    from .pagination import paginate
+    context["page"], context["page_query"] = paginate(request, context["rows"])
+    context["rows"] = context["page"].object_list
     return render(request, "projects/report.html", context)
 

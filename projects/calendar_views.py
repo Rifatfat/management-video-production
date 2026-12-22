@@ -74,6 +74,7 @@ def production_calendar(request):
     days = [(day, entries_by_day[day]) for week in weeks for day in week]
     return render(request, "projects/calendar.html", {
         **context, "days": days, "agenda": agenda, "selected": selected,
+        "agenda_render_cache": {},
         "selected_agenda": [{**entry, "date": selected} for entry in entries_by_day[selected]],
     })
 

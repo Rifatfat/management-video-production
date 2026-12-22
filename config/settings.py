@@ -60,6 +60,8 @@ if ON_VERCEL or os.environ.get("PGSSLMODE"):
             "prepare_threshold": None,
         },
         DISABLE_SERVER_SIDE_CURSORS=True,
+        CONN_MAX_AGE=30 if ON_VERCEL else 0,
+        CONN_HEALTH_CHECKS=True,
     )
 
 AUTH_USER_MODEL = "accounts.User"
