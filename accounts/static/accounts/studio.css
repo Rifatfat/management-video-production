@@ -191,7 +191,6 @@ nav.home-tabs a:focus-visible, .home-more summary:focus-visible { outline-offset
 .liquid-sidebar-layer { display: none; }
 
 @media (prefers-reduced-motion: no-preference) and (width < 900px) {
-  @view-transition { navigation: auto; }
   .studio-main { view-transition-name: studio-content; }
   .home-tabs { view-transition-name: studio-navigation; }
   ::view-transition-group(studio-navigation) { animation-duration: 0s; }

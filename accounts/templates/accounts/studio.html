@@ -1,6 +1,11 @@
 {% extends "accounts/base.html" %}
 {% load static %}
 {% block assets %}
+  <style>
+    @media (prefers-reduced-motion: no-preference) and (width < 900px) {
+      @view-transition { navigation: auto; }
+    }
+  </style>
   <link rel="stylesheet" href="{% static 'accounts/studio.css' %}">
   <script src="{% static 'accounts/studio.js' %}" defer></script>
   {% block studio_assets %}{% endblock %}
