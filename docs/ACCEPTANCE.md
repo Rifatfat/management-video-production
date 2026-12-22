@@ -58,3 +58,4 @@ Status implementasi: **AC01–26 diverifikasi di PostgreSQL 17 dengan sesi terpi
 - AC32: Hanya admin aktif dengan password yang benar dapat mengunduh backup terenkripsi. Tolak frasa sandi yang sama dengan password akun, kurang dari 16 karakter atau tidak cocok. Jangan sertakan sesi.
 - AC33: Uji pemulihan seluruh tabel bisnis ke database kosong termasuk riwayat, login, nominal dan ID baru. Tolak file rusak, frasa salah atau tujuan berisi data. Kegagalan harus membatalkan seluruh impor.
 AC34: Klik isi input tanggal/bulan membuka pemilih bawaan pada browser yang mendukung showPicker. Keyboard dan fallback browser tetap berfungsi. Navigasi Gooey tidak menunda permintaan hingga animasi selesai.
+AC35: Daftar lebih dari 50 item memiliki navigasi halaman. Filter dipertahankan, angka ringkasan mencakup seluruh hasil dan PDF tidak terpotong mengikuti halaman UI.

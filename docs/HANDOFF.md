@@ -1,6 +1,10 @@
 # Handoff project
 
-Terakhir diperbarui: 20 Desember 2026.
+Terakhir diperbarui: 22 Desember 2026.
+
+## Staging optimasi terbaru
+
+Aplikasi 733fbef sudah di GitHub branch staging dan Vercel Preview 8c98uh28g READY. Lihat [hasil final](QA_STAGING_OPTIMASI_FINAL.md). Suite 51/51, simulasi lokal dua versi 864/864 request HTTP 200. Navigasi HP cloud mulai dalam 1–2 ms dibanding 573–581 ms. Gooey, date picker, PDF, serta layar HP/laptop diperiksa di Preview akhir. Font lokal, WebP, render Kalender dan pembagian halaman 50 item aktif. Total lintas halaman dan PDF lengkap diuji. Buka awal login cloud belum konsisten lebih cepat, dan p95 lokal 5 sesi belum membaik. Link khusus tujuh hari diperbarui di penyimpanan lokal, URL polos tetap dilindungi Vercel. Akun user tidak direset. Akun QA sementara dibersihkan, satu project hasil testing user dipertahankan. Tidak ada deploy produksi.
 
 ## Akses uji pengguna
 
