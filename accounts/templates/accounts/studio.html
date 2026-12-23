@@ -3,7 +3,13 @@
 {% block assets %}
   <style>
     @media (prefers-reduced-motion: no-preference) and (width < 900px) {
-      @view-transition { navigation: auto; }
+      /* WebKit dapat gagal saat snapshot lintas halaman berubah ukuran. */
+      @supports not ((-webkit-touch-callout: none) or (-webkit-nbsp-mode: space)) {
+        @view-transition { navigation: auto; }
+      }
+      @supports (-webkit-touch-callout: none) or (-webkit-nbsp-mode: space) {
+        .studio-main { animation: 750ms 70ms ease-out backwards studio-enter; }
+      }
     }
   </style>
   <link rel="stylesheet" href="{% static 'accounts/studio.css' %}">
