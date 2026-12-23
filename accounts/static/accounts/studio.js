@@ -4,7 +4,8 @@ if (more) {
     if (!more.contains(event.target)) more.open = false;
   });
   more.addEventListener("focusout", event => {
-    if (!more.contains(event.relatedTarget)) more.open = false;
+    // Di Safari, fokus bisa hilang sebelum klik tautan diproses.
+    if (event.relatedTarget && !more.contains(event.relatedTarget)) more.open = false;
   });
   more.addEventListener("keydown", event => {
     if (event.key === "Escape" && more.open) {
