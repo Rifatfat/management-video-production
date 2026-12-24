@@ -1,5 +1,7 @@
+from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
+from django.views.generic import TemplateView
 
 from accounts import views
 from accounts.forms import EmailLoginForm
@@ -7,6 +9,12 @@ from projects import calendar_views
 from projects.reports import report
 
 urlpatterns = [
+    path("robots.txt", login_not_required(TemplateView.as_view(
+        template_name="robots.txt", content_type="text/plain",
+    ))),
+    path("sitemap.xml", login_not_required(TemplateView.as_view(
+        template_name="sitemap.xml", content_type="application/xml",
+    ))),
     path("", views.home, name="home"),
     path("project/", include("projects.urls")),
     path("kalender/", calendar_views.production_calendar, name="production_calendar"),

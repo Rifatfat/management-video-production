@@ -1,9 +1,21 @@
 {% extends "accounts/auth_base.html" %}
 {% block title %}Masuk{% endblock %}
+{% block assets %}
+  {{ block.super }}
+  <meta name="description" content="Masuk ke Portal Video Production untuk melihat jadwal produksi, penugasan project, dan status pembayaran kru.">
+  <link rel="canonical" href="https://portalvideoproduction.vercel.app/masuk/">
+  {% if request.get_host == "portalvideoproduction.vercel.app" %}
+    <meta name="google-site-verification" content="WFC6A_ZXx9UEAhs1CEIWYuF1VaIST31_TiUrARskfOc">
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebSite","name":"Portal Video Production","alternateName":"portalvideoproduction","url":"https://portalvideoproduction.vercel.app/"}
+    </script>
+  {% endif %}
+{% endblock %}
 {% block content %}
 <section class="panel auth-card">
   {% include "accounts/brand.html" %}
   <h1>Masuk</h1>
+  <p class="muted">Lihat jadwal produksi, penugasan project, dan status pembayaran kru.</p>
   {% if next %}<p>Masuk untuk melanjutkan ke halaman yang Anda buka.</p>{% endif %}
   <form method="post">
     {% csrf_token %}

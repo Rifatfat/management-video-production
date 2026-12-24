@@ -4,7 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Beranda{% endblock %} · Management Video Production</title>
+  <title>{% block title %}Beranda{% endblock %} · Portal Video Production</title>
+  {% if user.is_authenticated %}<meta name="robots" content="noindex">{% endif %}
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'accounts/app.css' %}">
   {% block assets %}{% endblock %}
@@ -27,7 +28,7 @@
   {% block navigation %}
   <header>
     <div class="bar">
-      <span class="brand">Management Video Production</span>
+      <span class="brand">Portal Video Production</span>
       {% if user.is_authenticated %}
         <nav aria-label="Navigasi utama">
           {% if not user.must_change_password %}
