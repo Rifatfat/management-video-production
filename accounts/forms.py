@@ -43,6 +43,20 @@ class ChangeTemporaryPasswordForm(SetPasswordForm):
         return data
 
 
+class AdminPasswordChangeForm(ChangeTemporaryPasswordForm):
+    old_password = forms.CharField(
+        label="Password lama", strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password", "autofocus": True}),
+    )
+    field_order = ["old_password", "new_password1", "new_password2"]
+
+    def clean_old_password(self):
+        password = self.cleaned_data["old_password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("Password lama salah.")
+        return password
+
+
 class ActionForm(forms.Form):
     request_id = forms.UUIDField(widget=forms.HiddenInput)
 

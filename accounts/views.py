@@ -17,7 +17,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 from projects.selectors import home_data, project_rows, running_projects_for, visible_projects
 
 from .backup import BackupError, export_backup
-from .forms import BackupForm, ChangeTemporaryPasswordForm, CreateWorkerForm, UpdateWorkerForm
+from .forms import AdminPasswordChangeForm, BackupForm, ChangeTemporaryPasswordForm, CreateWorkerForm, UpdateWorkerForm
 from .models import AccountAudit, User
 from .snapshots import consistent_read
 
@@ -228,8 +228,10 @@ def update_worker(request, pk, operation):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def change_password(request):
-    if not request.user.must_change_password:
+    temporary = request.user.must_change_password
+    if not temporary and request.user.role != User.Role.ADMIN:
         return redirect("home")
+    form_class = ChangeTemporaryPasswordForm if temporary else AdminPasswordChangeForm
 
     if request.method == "POST":
         with transaction.atomic():
@@ -237,7 +239,7 @@ def change_password(request):
             if not user.is_active or user.password != request.user.password:
                 messages.error(request, "Sesi sudah berubah. Silakan masuk kembali.")
                 return redirect("login")
-            form = ChangeTemporaryPasswordForm(user, request.POST)
+            form = form_class(user, request.POST)
             if form.is_valid():
                 user = form.save(commit=False)
                 user.must_change_password = False
@@ -247,10 +249,14 @@ def change_password(request):
                     actor=user, target=user, action=AccountAudit.Action.CHANGE_PASSWORD,
                 )
                 transaction.on_commit(lambda: update_session_auth_hash(request, user))
-                return redirect("home")
+                if not temporary:
+                    messages.success(request, "Password berhasil diganti.")
+                return redirect("home" if temporary else "account")
     else:
-        form = ChangeTemporaryPasswordForm(request.user)
-    return render(request, "accounts/change_password.html", {"form": form}, status=400 if form.is_bound else 200)
+        form = form_class(request.user)
+    return render(request, "accounts/change_password.html", {
+        "form": form, "temporary": temporary,
+    }, status=400 if form.is_bound else 200)
 
 
 

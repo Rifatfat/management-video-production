@@ -13,6 +13,7 @@
     <div><dt>Peran</dt><dd>{{ user.get_role_display }}</dd></div>
   </dl>
   {% if user.role == 'admin' %}
+    <p><a class="button" href="{% url 'change_password' %}">Ganti password</a></p>
     <p><a class="button" href="{% url 'backup' %}">Backup lokal</a></p>
   {% endif %}
   <form method="post" action="{% url 'logout' %}">
