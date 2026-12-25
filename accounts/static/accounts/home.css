@@ -131,6 +131,24 @@
   .home-stats > div { grid-template-rows: auto; grid-template-columns: 1fr auto; align-items: center; gap: 4px; }
 }
 @media (min-width: 900px) {
+  /* WebKit desktop: pakai ulang bayangan panel tanpa menghitung blur setiap frame. */
+  @supports (-webkit-nbsp-mode: space) {
+    .home .panel {
+      position: relative;
+      box-shadow: none;
+    }
+    .home .panel::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      /* Render --glass-shadow 2x, sudut 44px dan ruang luar 48px. */
+      border-image: url("panel-shadow.png") 184 / 92px / 48px stretch;
+    }
+    .home .home-attention:has(.status-late)::after, .home .home-error::after {
+      inset-inline-start: -3px;
+    }
+  }
   .studio-main.home { padding-top: 36px; }
   .home .studio-heading { margin-bottom: 16px; }
   .home .studio-heading h1 { font-size: 2.125rem; }
